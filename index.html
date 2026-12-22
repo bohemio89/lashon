@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lashon</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="theme-color" content="#8fd0f5"><meta name="apple-mobile-web-app-title" content="Lashon"><meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--ink:light-dark(#14253a,#e9f1f8);--deep:#123f66;--deep2:#0c2f4e;--sky:light-dark(#e3f1fb,#16324f);--acc:#ff9f43;--accd:#e07b1a;--card:light-dark(#fff,#122840);--mute:light-dark(#55687c,#a2b6c9);--line:light-dark(#dde8f1,#21405f);--ok:light-dark(#18805a,#4fd3a0);--okb:#1b8659;--okd:#12633f;--bad:light-dark(#c43a2a,#ff8a7a);--b:#0d7d76;--i:#2468c9;--a:#c8453c;--sh:0 6px 18px light-dark(#12304d14,#00000040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;color:inherit;transition:transform .08s}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}
+:is(button,input):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}h2{font-size:21px;margin:30px 0 12px}h3{margin:0 0 8px;font-size:18px}p{margin:6px 0}
+.note{color:var(--mute);font-size:14px}
+.box{background:var(--card);border-radius:22px;padding:18px;margin-top:14px;box-shadow:var(--sh)}
+.big,.alt{font-weight:700;padding:0 20px}
+.big{background:var(--acc);color:#2a1300;box-shadow:0 4px 0 var(--accd)}
+.alt{background:var(--card);box-shadow:0 3px 0 var(--line);border:2px solid var(--line);font-weight:600}
+.sm{background:var(--sky);font-size:14px;padding:0 12px;border-radius:12px;font-weight:500}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acts.c{justify-content:center}.acts:empty{display:none}
+.dog{display:block;width:100%;height:auto}.dogw{flex:none;width:72px}
+.wag{transform-origin:88px 92px;animation:wag 1.2s ease-in-out infinite}@keyframes wag{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+.he{direction:rtl;unicode-bidi:isolate}
+.tr{color:var(--mute);font-style:italic;font-size:15px}
+/* encabezado */
+.inst{display:flex;align-items:center;gap:12px;justify-content:space-between}.inst .sm{color:var(--ink)}
+.proto{background:var(--acc);color:#2a1300;font-size:14px;font-weight:600;padding:8px 0}
+.top{background:var(--deep);color:#fff;padding-top:22px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:end}
+.brand{display:flex;align-items:baseline;gap:10px;font-size:22px;color:var(--acc);font-weight:700}.brand h1{font-size:40px;color:#fff}
+.top p{color:#cfe3f5;font-size:15px;margin:0 0 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep2);padding:6px;border-radius:20px;max-width:420px}
+.seg button{background:none;color:#cfe3f5;font-weight:600}.seg button[aria-pressed=true]{background:#fff;color:#123f66}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}.stat{background:var(--deep2);border-radius:99px;padding:6px 14px;font-size:14px;color:#cfe3f5}.stat b{color:#fff;font-size:18px;margin-inline-end:5px}
+.bubble{background:#fff;color:#14253a;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.4}
+.guide .dogw{width:112px;margin:8px 0 0 auto}
+@media(max-width:620px){.top .wrap{grid-template-columns:minmax(0,1fr)}.guide{display:flex;gap:8px;align-items:center}.guide .bubble{order:2;flex:1;margin-bottom:12px}.guide .dogw{width:84px;margin:0;align-self:end}}
+/* inicio */
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px dashed var(--line)}.task:first-child{border:0}
+.ck{width:40px;height:40px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-weight:800;flex:none;color:var(--mute)}.done>.ck{background:var(--okb);color:#fff}
+.task>div{flex:1}.task b,.lesson b{display:block}.task span,.lesson span{color:var(--mute);font-size:14px}.task .ck{font-size:16px}.done>.ck{color:#fff!important}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.quick button{color:#fff;text-align:start;padding:14px;border-radius:20px;background:var(--c)}.quick b{display:block}.quick span{font-size:14px}
+.lesson{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);text-align:start;padding:12px;margin-top:10px;border-radius:20px;box-shadow:var(--sh);border:2px solid transparent}
+.lesson:hover,.lesson.next{border-color:var(--acc)}.lesson>div:nth-child(2){flex:1}
+.ring{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--okb) calc(var(--n)*33.34%),var(--line) 0)}
+.ring i{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}.ring.m i{background:var(--okb);color:#fff}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.links .alt{padding:4px;font-size:15px}.quick.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.star{font-size:20px;min-width:44px;padding:0}.star[aria-pressed=true]{background:var(--acc);color:#2a1300}.tabs{flex-wrap:wrap}.badt{color:var(--bad)}.why{margin-top:4px}.scene{margin:22px 0 0;font-weight:600;color:var(--mute);font-size:14px}.m .star{background:var(--sky);color:var(--ink)}.m .star[aria-pressed=true]{background:var(--acc);color:#2a1300}
+.warn{border-inline-start:6px solid var(--acc)}
+/* páginas */
+.page{padding-top:18px;padding-bottom:48px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}.bar .sm{font-size:16px}
+.prog{height:12px;background:var(--sky);border-radius:99px;overflow:hidden;flex:1}.prog i{display:block;height:100%;background:var(--okb);border-radius:99px;transition:width .3s}
+.steps{display:grid;gap:12px;margin-top:16px}.step{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh)}.step>div{flex:1}
+.w{display:flex;gap:8px;align-items:center;padding:12px 0;border-top:2px dashed var(--line);flex-wrap:wrap}.w:first-of-type{border:0}.w>div{flex:1 1 200px}.w .f{font-size:19px}.w .he.f{font-size:24px;line-height:1.5;text-align:start}
+.w>div .he{display:block;direction:rtl;text-align:right}
+/* ejercicios */
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.show{background:var(--card);border-radius:24px;padding:24px 16px;text-align:center;box-shadow:var(--sh)}.show .f{font-size:28px;font-weight:600;line-height:1.4}.show .he{font-size:36px}.show .long{font-size:22px}.show .he.long{font-size:28px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:10px 16px;font-size:18px;font-weight:500;text-align:center}.opts .he{font-size:24px}
+.opts .r{border-color:var(--okb);background:light-dark(#e2f6ec,#12402f);opacity:1}.opts .x{border-color:var(--a);background:light-dark(#fdeae7,#45211d);opacity:1}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:8px;margin-top:12px}.tiles.ans{background:var(--card);border:2px dashed var(--line);border-radius:18px}.tiles.he{direction:rtl}
+.tiles button{background:var(--sky);padding:0 14px;font-size:18px;font-weight:500}.tiles.he button{font-size:22px}
+input[type=text]{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card);color:var(--ink);width:100%;min-height:50px}
+.kb{margin-top:10px;display:grid;gap:6px;direction:ltr}.kb div{display:flex;gap:5px;justify-content:center}.kb button{flex:1 1 0;max-width:56px;background:var(--card);border:1px solid var(--line);font-size:20px;padding:0;border-radius:10px}.kb .wide{max-width:none;flex:3;font-size:14px}
+.fb{border-radius:20px;padding:16px;margin-top:16px;background:light-dark(#e2f6ec,#12402f)}.fb.no{background:light-dark(#fdeae7,#45211d)}.fb.mid{background:light-dark(#fff1dc,#42300f)}.fb .f{font-size:20px;font-weight:600}.fb .he{font-size:25px}
+/* charla */
+.m{max-width:88%;padding:12px 16px;border-radius:20px;margin-top:12px;width:fit-content}.m .f{font-size:19px}.m .he{font-size:24px;line-height:1.45}
+.ai{background:var(--card);border-end-start-radius:6px;box-shadow:var(--sh)}.me{background:var(--i);color:#fff;margin-inline-start:auto;border-end-end-radius:6px}.m .acts{margin-top:8px;gap:6px}
+.goalc{background:light-dark(#fff1dc,#42300f);border-radius:20px;padding:14px 16px;margin-top:18px}
+.tabs{display:flex;gap:8px;margin-top:12px}.tabs button[aria-pressed=true],.opt button[aria-pressed=true]{background:var(--i);color:#fff}
+.row{display:flex;gap:8px;margin-top:12px}.row input{flex:1}
+.mic{background:var(--i);color:#fff;padding:0 18px;font-weight:600}.mic.on{background:var(--a)}
+/* progreso y ajustes */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}.nums .box{margin:0}.nums b{display:block;font-size:30px;line-height:1.1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px;text-align:center;font-size:14px}.cal i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--sky)}.cal i.y{background:var(--okb);color:#fff;font-weight:700}.cal i.t{outline:3px solid var(--acc)}
+.set{padding:14px 0;border-top:2px dashed var(--line)}.set:first-child{border:0}.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14253a;color:#fff;padding:12px 16px;border-radius:16px;width:max-content;max-width:min(92vw,520px);z-index:9;font-size:15px}
+form.add{display:grid;gap:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+textarea{font:inherit;font-size:16px;width:100%;margin-top:8px;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
+/* encabezado celeste, igual al ícono */
+:root{--deep:#8fd0f5;--deep2:#c4e6fa}
+.top{color:#102c47}.brand{color:#123f66}.brand h1{color:#102c47}.top p{color:#1b4163}
+.seg button{color:#1b4163}.seg button[aria-pressed=true]{background:#123f66;color:#fff}
+.stat{color:#1b4163}.stat b{color:#102c47}
+</style></head><body>
+<div id="v"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+{
+/* Lecciones de Lashon. Texto: [frase, transliteración, español]; en inglés la transliteración va vacía.
+   {a|b} = forma masculina | femenina. w palabras, p frases, tip gramática, g completar, e detectar error, d charla guiada. */
+const LESSONS=[
+{id:'he-banco',l:'he',lv:'Intermedio',t:'Banco',go:'Averiguá una comisión y resolvelo',who:'Empleada del banco',
+w:[['חֶשְׁבּוֹן','jeshbón','cuenta'],['עַמְלָה','amlá','comisión'],['סְנִיף','sníf','sucursal'],['כַּרְטִיס אַשְׁרַאי','kartís ashrái','tarjeta de crédito'],['הַעֲבָרָה','haavará','transferencia'],['לְבָרֵר','levarér','averiguar'],['לְבַטֵּל','levatél','cancelar'],['תְּעוּדַת זֶהוּת','teudát zehút','documento de identidad']],
+p:[['אֲנִי {צָרִיךְ|צְרִיכָה} לִפְתּוֹחַ חֶשְׁבּוֹן.','aní {tzaríj|tzrijá} liftóaj jeshbón','Necesito abrir una cuenta.'],
+['אֲנִי {רוֹצֶה|רוֹצָה} לְבָרֵר אֶת הָעַמְלָה הַזֹּאת.','aní {rotzé|rotzá} levarér et haamlá hazót','Quiero averiguar sobre esta comisión.'],
+['לָמָּה יָרַד לִי כֶּסֶף מֵהַחֶשְׁבּוֹן?','láma yarád li késef mehajeshbón?','¿Por qué me descontaron plata de la cuenta?'],
+['אֶפְשָׁר לְבַטֵּל אֶת הָעַמְלָה?','efshár levatél et haamlá?','¿Se puede cancelar la comisión?'],
+['הִנֵּה תְּעוּדַת הַזֶּהוּת שֶׁלִּי.','hiné teudát hazehút shelí','Acá está mi documento.'],
+['מָתַי הַכֶּסֶף יַחֲזוֹר לַחֶשְׁבּוֹן?','matái hakésef yajazór lajeshbón?','¿Cuándo vuelve la plata a la cuenta?']],
+tip:{t:'La palabrita אֶת',x:'Se pone antes del objeto cuando es algo definido: con ה, con nombre propio o con "mi, tu, su". Si es "una cuenta" cualquiera, no va.',ex:[['לִפְתּוֹחַ חֶשְׁבּוֹן','liftóaj jeshbón','abrir una cuenta'],['לִפְתּוֹחַ אֶת הַחֶשְׁבּוֹן','liftóaj et hajeshbón','abrir la cuenta']]},
+g:[['אֶפְשָׁר לְבַטֵּל ___ הָעַמְלָה?','אֶת',['שֶׁל','עִם'],'¿Se puede cancelar la comisión?','העמלה está definida (lleva ה), por eso va את.'],
+['אֲנִי {צָרִיךְ|צְרִיכָה} לִפְתּוֹחַ ___ הַחֶשְׁבּוֹן.','אֶת',['עַל','שֶׁל'],'Necesito abrir la cuenta.','"La cuenta" es definida: את + החשבון.'],
+['אֲנִי {רוֹצֶה|רוֹצָה} ___ אֶת הָעַמְלָה.','לְבָרֵר',['מְבָרֵר','בֵּירַרְתִּי'],'Quiero averiguar la comisión.','Después de רוצה va el infinitivo, que empieza con ל.']],
+e:[['אֲנִי {רוֹצֶה|רוֹצָה} לְבָרֵר הָעַמְלָה.','אֲנִי {רוֹצֶה|רוֹצָה} לְבָרֵר אֶת הָעַמְלָה.','Falta את antes de un objeto con ה.'],
+['עָנִי לֹא {יוֹדֵעַ|יוֹדַעַת}.','אֲנִי לֹא {יוֹדֵעַ|יוֹדַעַת}.','"Yo" es אני, con א. עני, con ע, significa "pobre".']],
+d:[[['שָׁלוֹם, אֵיךְ אֶפְשָׁר לַעֲזוֹר?','shalom, ej efshár laazór?','Hola, ¿cómo puedo ayudar?'],'Saludá y decí que querés averiguar una comisión.',['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} לְבָרֵר אֶת הָעַמְלָה הַזֹּאת.','shalom, aní {rotzé|rotzá} levarér et haamlá hazót','Hola, quiero averiguar sobre esta comisión.'],['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} מְבָרֵר הָעַמְלָה הַזֹּאת.','Después de רוצה va el infinitivo (לברר), y falta את.'],['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} לִפְתּוֹחַ חֶשְׁבּוֹן.','Está bien dicho, pero significa "quiero abrir una cuenta".']],
+[['בְּסֵדֶר. אֶפְשָׁר תְּעוּדַת זֶהוּת, בְּבַקָּשָׁה?','beséder. efshár teudát zehút, bevakashá?','Bien. ¿Me das tu documento, por favor?'],'Decí que sí y entregá tu documento.',['כֵּן, הִנֵּה תְּעוּדַת הַזֶּהוּת שֶׁלִּי.','ken, hiné teudát hazehút shelí','Sí, acá está mi documento.'],['כֵּן, הִנֵּה הַתְּעוּדָה זֶהוּת שֶׁלִּי.','En dos sustantivos unidos, el primero cambia a תעודת y la ה va en el segundo.'],['כֵּן, הִנֵּה כַּרְטִיס הָאַשְׁרַאי שֶׁלִּי.','Eso es la tarjeta de crédito. Te pidió el documento.']],
+[['תּוֹדָה. מָה הַבְּעָיָה?','todá. ma habeayá?','Gracias. ¿Cuál es el problema?'],'Contá que te descontaron plata y no sabés por qué.',['יָרַד לִי כֶּסֶף מֵהַחֶשְׁבּוֹן, וַאֲנִי לֹא {יוֹדֵעַ|יוֹדַעַת} לָמָּה.','yarád li késef mehajeshbón, vaaní lo {yodéa|yodáat} láma','Me descontaron plata de la cuenta y no sé por qué.'],['יָרַד לִי כֶּסֶף מֵהַחֶשְׁבּוֹן, וְעָנִי לֹא {יוֹדֵעַ|יוֹדַעַת} לָמָּה.','עני, con ע, es "pobre". "Yo" se escribe אני.'],['יַחֲזוֹר לִי כֶּסֶף לַחֶשְׁבּוֹן, וַאֲנִי לֹא {יוֹדֵעַ|יוֹדַעַת} לָמָּה.','Eso significa que la plata va a volver a tu cuenta.']],
+[['אֲנִי רוֹאָה. זֹאת עַמְלָה שֶׁל עֲשָׂרָה שְׁקָלִים עַל הַעֲבָרָה.','aní roá. zot amlá shel asará shkalím al haavará','Ya veo. Es una comisión de diez shékels por una transferencia.'],'Preguntá si se puede cancelar.',['אֶפְשָׁר לְבַטֵּל אֶת הָעַמְלָה?','efshár levatél et haamlá?','¿Se puede cancelar la comisión?'],['אֶפְשָׁר מְבַטֵּל אֶת הָעַמְלָה?','Después de אפשר va el infinitivo: לבטל.'],['אֶפְשָׁר לְבַטֵּל אֶת הַחֶשְׁבּוֹן?','¡Cuidado! Estás pidiendo cancelar la cuenta.']],
+[['כֵּן, הַפַּעַם אֲנִי יְכוֹלָה לְבַטֵּל אוֹתָהּ.','ken, hapáam aní yejolá levatél otá','Sí, esta vez puedo cancelarla.'],'Agradecé y preguntá cuándo vuelve la plata.',['תּוֹדָה רַבָּה! מָתַי הַכֶּסֶף יַחֲזוֹר לַחֶשְׁבּוֹן?','todá rabá! matái hakésef yajazór lajeshbón?','¡Muchas gracias! ¿Cuándo vuelve la plata a la cuenta?'],['תּוֹדָה רַבָּה! מָתַי הַכֶּסֶף חָזַר לַחֶשְׁבּוֹן?','חזר es pasado ("volvió"). Para el futuro: יחזור.'],['תּוֹדָה רַבָּה! לָמָּה הַכֶּסֶף יַחֲזוֹר לַחֶשְׁבּוֹן?','למה es "por qué". "Cuándo" es מתי.']]],
+end:['תּוֹךְ שְׁלוֹשָׁה יָמִים. יוֹם טוֹב!','toj shloshá yamím. yom tov!','Dentro de tres días. ¡Buen día!']},
+
+{id:'he-kupa',l:'he',lv:'Intermedio',t:'Kupat Jolim',go:'Pedí un turno y explicá qué te duele',who:'Recepción de la Kupá',
+w:[['תּוֹר','tor','turno'],['רוֹפֵא','rofé','médico'],['כְּאֵב','keév','dolor'],['חוֹם','jom','fiebre'],['הַפְנָיָה','hafnayá','derivación'],['מִרְשָׁם','mirshám','receta médica'],['בְּדִיקָה','bdiká','análisis, examen'],['לִקְבּוֹעַ','likbóa','agendar, fijar']],
+p:[['אֲנִי {רוֹצֶה|רוֹצָה} לִקְבּוֹעַ תּוֹר לְרוֹפֵא מִשְׁפָּחָה.','aní {rotzé|rotzá} likbóa tor lerofé mishpajá','Quiero sacar un turno con el médico de familia.'],
+['כּוֹאֵב לִי הַגָּרוֹן כְּבָר שְׁלוֹשָׁה יָמִים.','koév li hagarón kvar shloshá yamím','Me duele la garganta hace ya tres días.'],
+['יֵשׁ לִי חוֹם וּכְאֵב רֹאשׁ.','yesh li jom ujeév rosh','Tengo fiebre y dolor de cabeza.'],
+['אֵין לִי אַלֶּרְגְיָה לִתְרוּפוֹת.','ein li alérgya litrufót','No tengo alergia a medicamentos.'],
+['אֲנִי {צָרִיךְ|צְרִיכָה} הַפְנָיָה לִבְדִיקַת דָּם.','aní {tzaríj|tzrijá} hafnayá livdikát dam','Necesito una derivación para un análisis de sangre.'],
+['יֵשׁ תּוֹר מוּקְדָּם יוֹתֵר?','yesh tor mukdám yotér?','¿Hay un turno más temprano?']],
+tip:{t:'"Me duele" concuerda con la parte del cuerpo',x:'כואב no concuerda con vos, sino con lo que duele: masculino, femenino o plural.',ex:[['כּוֹאֵב לִי הָרֹאשׁ','koév li harósh','me duele la cabeza (masc.)'],['כּוֹאֶבֶת לִי הַבֶּטֶן','koévet li habéten','me duele la panza (fem.)'],['כּוֹאֲבוֹת לִי הָרַגְלַיִים','koavót li haragláyim','me duelen las piernas (fem. plural)']]},
+g:[['___ לִי הַבֶּטֶן.','כּוֹאֶבֶת',['כּוֹאֵב','כּוֹאֲבוֹת'],'Me duele la panza.','בטן es femenino singular.'],
+['___ לִי הַגַּב.','כּוֹאֵב',['כּוֹאֶבֶת','כּוֹאֲבוֹת'],'Me duele la espalda.','גב es masculino singular.'],
+['___ לִי חוֹם.','יֵשׁ',['אֲנִי','הָיָה'],'Tengo fiebre.','"Tengo" se dice יש לי, literalmente "hay para mí".']],
+e:[['אֲנִי כּוֹאֵב הָרֹאשׁ.','כּוֹאֵב לִי הָרֹאשׁ.','No va אני: se dice כואב לי, "me duele".'],
+['אֲנִי {רוֹצֶה|רוֹצָה} לִקְבּוֹעַ אֶת תּוֹר.','אֲנִי {רוֹצֶה|רוֹצָה} לִקְבּוֹעַ תּוֹר.','"Un turno" no es definido, así que no va את.']],
+d:[[['קוּפַּת חוֹלִים, שָׁלוֹם. אֵיךְ אֶפְשָׁר לַעֲזוֹר?','kupát jolím, shalom. ej efshár laazór?','Kupat Jolim, hola. ¿Cómo puedo ayudar?'],'Saludá y pedí un turno con el médico de familia.',['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} לִקְבּוֹעַ תּוֹר לְרוֹפֵא מִשְׁפָּחָה.','shalom, aní {rotzé|rotzá} likbóa tor lerofé mishpajá','Hola, quiero sacar un turno con el médico de familia.'],['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} לִקְבּוֹעַ אֶת תּוֹר לְרוֹפֵא מִשְׁפָּחָה.','"Un turno" no es definido: sin את.'],['שָׁלוֹם, אֲנִי {רוֹצֶה|רוֹצָה} לְבַטֵּל תּוֹר לְרוֹפֵא מִשְׁפָּחָה.','לבטל es cancelar. Para sacar turno: לקבוע.']],
+[['מָה כּוֹאֵב {לְךָ|לָךְ}?','ma koév {lejá|laj}?','¿Qué te duele?'],'Contá que te duele la garganta hace tres días.',['כּוֹאֵב לִי הַגָּרוֹן כְּבָר שְׁלוֹשָׁה יָמִים.','koév li hagarón kvar shloshá yamím','Me duele la garganta hace ya tres días.'],['אֲנִי כּוֹאֵב הַגָּרוֹן כְּבָר שְׁלוֹשָׁה יָמִים.','"Me duele" es כואב לי, sin אני.'],['כּוֹאֶבֶת לִי הַגָּרוֹן כְּבָר שְׁלוֹשָׁה יָמִים.','גרון es masculino: כואב, no כואבת.']],
+[['יֵשׁ {לְךָ|לָךְ} חוֹם?','yesh {lejá|laj} jom?','¿Tenés fiebre?'],'Decí que sí, y que también te duele la cabeza.',['כֵּן, יֵשׁ לִי חוֹם וּכְאֵב רֹאשׁ.','ken, yesh li jom ujeév rosh','Sí, tengo fiebre y dolor de cabeza.'],['כֵּן, אֲנִי יֵשׁ חוֹם וּכְאֵב רֹאשׁ.','"Tengo" es יש לי.'],['כֵּן, אֵין לִי חוֹם וּכְאֵב רֹאשׁ.','אין לי es "no tengo". Para "tengo": יש לי.']],
+[['יֵשׁ תּוֹר בְּיוֹם חֲמִישִׁי בְּעֶשֶׂר.','yesh tor beyóm jamishí beéser','Hay un turno el jueves a las diez.'],'Preguntá si hay uno más temprano.',['יֵשׁ תּוֹר מוּקְדָּם יוֹתֵר?','yesh tor mukdám yotér?','¿Hay un turno más temprano?'],['יֵשׁ תּוֹר מוּקְדֶּמֶת יוֹתֵר?','תור es masculino: מוקדם.'],['יֵשׁ תּוֹר מְאוּחָר יוֹתֵר?','Está bien dicho, pero pediste uno más tarde.']],
+[['כֵּן, מָחָר בְּתֵשַׁע בַּבּוֹקֶר. מַתְאִים {לְךָ|לָךְ}?','ken, majár betésha babóker. mat\'ím {lejá|laj}?','Sí, mañana a las nueve de la mañana. ¿Te queda bien?'],'Confirmá que mañana a las nueve te queda bien.',['כֵּן, מָחָר בְּתֵשַׁע מַתְאִים לִי.','ken, majár betésha mat\'ím li','Sí, mañana a las nueve me queda bien.'],['כֵּן, מָחָר בְּתֵשַׁע אֲנִי מַתְאִים.','Eso es "yo soy adecuado". "Me queda bien" es מתאים לי.'],['כֵּן, אֶתְמוֹל בְּתֵשַׁע מַתְאִים לִי.','אתמול es "ayer". "Mañana" es מחר.']]],
+end:['מְצוּיָּן. {תַּרְגִּישׁ|תַּרְגִּישִׁי} טוֹב!','metzuyán. {targísh|targíshi} tov!','Excelente. ¡Que te mejores!']},
+
+{id:'he-alquiler',l:'he',lv:'Intermedio',t:'Alquilar un departamento',go:'Preguntá precio, arnona y fecha de entrada',who:'Dueña del departamento',
+w:[['דִּירָה','dirá','departamento'],['שְׂכַר דִּירָה','sjar dirá','alquiler (el monto)'],['חוֹזֶה','jozé','contrato'],['אַרְנוֹנָה','arnóna','impuesto municipal'],['וַעַד בַּיִת','váad báyit','expensas del edificio'],['פִּיקָּדוֹן','pikadón','depósito'],['כְּנִיסָה','knisá','entrada'],['מְרוֹהֶטֶת','merohétet','amueblada']],
+p:[['כַּמָּה עוֹלֶה שְׂכַר הַדִּירָה?','káma olé sjar hadirá?','¿Cuánto sale el alquiler?'],
+['הָאַרְנוֹנָה כְּלוּלָה בַּמְּחִיר?','haarnóna klulá bamjír?','¿La arnona está incluida en el precio?'],
+['מָתַי אֶפְשָׁר לְהִיכָּנֵס לַדִּירָה?','matái efshár lehikanés ladirá?','¿Cuándo se puede entrar al departamento?'],
+['הַדִּירָה מְרוֹהֶטֶת אוֹ רֵיקָה?','hadirá merohétet o reiká?','¿El departamento está amueblado o vacío?'],
+['אֶפְשָׁר לִרְאוֹת אֶת הַדִּירָה מָחָר?','efshár lir\'ót et hadirá majár?','¿Se puede ver el departamento mañana?'],
+['לְכַמָּה זְמַן הַחוֹזֶה?','lejáma zman hajozé?','¿Por cuánto tiempo es el contrato?']],
+tip:{t:'El adjetivo sigue al sustantivo',x:'El adjetivo va después y copia el género. דירה y ארנונה son femeninas; חוזה y ועד בית, masculinas.',ex:[['דִּירָה גְּדוֹלָה','dirá gdolá','un departamento grande'],['חוֹזֶה חָדָשׁ','jozé jadásh','un contrato nuevo']]},
+g:[['הַדִּירָה ___.','גְּדוֹלָה',['גָּדוֹל','גְּדוֹלִים'],'El departamento es grande.','דירה es femenino singular en hebreo.'],
+['הָאַרְנוֹנָה ___ בַּמְּחִיר?','כְּלוּלָה',['כָּלוּל','כְּלוּלִים'],'¿La arnona está incluida en el precio?','ארנונה es femenino: כלולה.'],
+['הַחוֹזֶה ___.','חָדָשׁ',['חֲדָשָׁה','חֲדָשׁוֹת'],'El contrato es nuevo.','חוזה termina en ה, pero es masculino.']],
+e:[['הַדִּירָה מְרוֹהָט.','הַדִּירָה מְרוֹהֶטֶת.','דירה es femenino: מרוהטת.'],
+['אֶפְשָׁר לִרְאוֹת הַדִּירָה?','אֶפְשָׁר לִרְאוֹת אֶת הַדִּירָה?','הדירה lleva ה, así que va את antes.']],
+d:[[['הֲלוֹ, שָׁלוֹם. {אַתָּה מִתְקַשֵּׁר|אַתְּ מִתְקַשֶּׁרֶת} בְּקֶשֶׁר לַדִּירָה?','haló, shalom. {atá mitkashér|at mitkashéret} bekésher ladirá?','Hola. ¿Llamás por el departamento?'],'Decí que sí y preguntá cuánto sale el alquiler.',['כֵּן. כַּמָּה עוֹלֶה שְׂכַר הַדִּירָה?','ken. káma olé sjar hadirá?','Sí. ¿Cuánto sale el alquiler?'],['כֵּן. מָתַי עוֹלֶה שְׂכַר הַדִּירָה?','מתי es "cuándo". "Cuánto" es כמה.'],['כֵּן. כַּמָּה עוֹלֶה לִקְנוֹת אֶת הַדִּירָה?','לקנות es comprar. Vos querés alquilar.']],
+[['חֲמֵשֶׁת אֲלָפִים שֶׁקֶל בְּחוֹדֶשׁ.','jaméshet alafím shékel bejódesh','Cinco mil shékels por mes.'],'Preguntá si la arnona está incluida.',['הָאַרְנוֹנָה כְּלוּלָה בַּמְּחִיר?','haarnóna klulá bamjír?','¿La arnona está incluida en el precio?'],['הָאַרְנוֹנָה כָּלוּל בַּמְּחִיר?','ארנונה es femenino: כלולה.'],['הָאַרְנוֹנָה חֲדָשָׁה בַּמְּחִיר?','חדשה es "nueva". "Incluida" es כלולה.']],
+[['לֹא, אֲבָל וַעַד הַבַּיִת כָּלוּל.','lo, avál váad habáyit kalúl','No, pero las expensas están incluidas.'],'Preguntá si está amueblado o vacío.',['הַדִּירָה מְרוֹהֶטֶת אוֹ רֵיקָה?','hadirá merohétet o reiká?','¿El departamento está amueblado o vacío?'],['הַדִּירָה מְרוֹהָט אוֹ רֵיק?','דירה es femenino: מרוהטת, ריקה.'],['הַדִּירָה גְּדוֹלָה אוֹ קְטַנָּה?','Está bien dicho, pero preguntaste si es grande o chico.']],
+[['הִיא מְרוֹהֶטֶת, וְיֵשׁ גַּם מַזְגָן.','hi merohétet, veyésh gam mazgán','Está amueblado, y también hay aire acondicionado.'],'Preguntá cuándo se puede entrar.',['מָתַי אֶפְשָׁר לְהִיכָּנֵס לַדִּירָה?','matái efshár lehikanés ladirá?','¿Cuándo se puede entrar al departamento?'],['מָתַי אֶפְשָׁר נִכְנָס לַדִּירָה?','Después de אפשר va el infinitivo: להיכנס.'],['מָתַי אֶפְשָׁר לָצֵאת מֵהַדִּירָה?','לצאת es salir. "Entrar" es להיכנס.']],
+[['בָּרִאשׁוֹן לַחוֹדֶשׁ.','barishón lajódesh','El primero del mes.'],'Preguntá si podés verlo mañana.',['אֶפְשָׁר לִרְאוֹת אֶת הַדִּירָה מָחָר?','efshár lir\'ót et hadirá majár?','¿Se puede ver el departamento mañana?'],['אֶפְשָׁר לִרְאוֹת הַדִּירָה מָחָר?','Falta את antes de הדירה.'],['אֶפְשָׁר לִרְאוֹת אֶת הַדִּירָה אֶתְמוֹל?','אתמול es "ayer". "Mañana" es מחר.']]],
+end:['כֵּן, בְּשֵׁשׁ בָּעֶרֶב. לְהִתְרָאוֹת!','ken, beshésh baérev. lehitraót!','Sí, a las seis de la tarde. ¡Nos vemos!']},
+
+{id:'en-daily',l:'en',lv:'Intermedio',t:'Daily meeting',go:'Contá qué hiciste, qué vas a hacer y qué te frena',who:'Team lead',
+w:[['blocker','','algo que te frena'],['deadline','','fecha límite'],['update','','novedad, puesta al día'],['report','','informe'],['to be stuck','','estar trabado'],['to follow up','','hacer seguimiento'],['almost done','','casi listo'],['by tomorrow','','para mañana, a más tardar']],
+p:[['Yesterday I finished the sales report.','','Ayer terminé el informe de ventas.'],["Today I'm going to work on the dashboard.",'','Hoy voy a trabajar en el tablero.'],["I'm waiting for the data team.",'','Estoy esperando al equipo de datos.'],['I need them to send me the updated numbers.','','Necesito que me manden los números actualizados.'],["I'll follow up with them after this meeting.",'','Les hago seguimiento después de esta reunión.'],['It will be ready by tomorrow.','','Va a estar listo para mañana.']],
+tip:{t:'By o until',x:'"By" marca la fecha límite de algo que se termina. "Until" indica que algo sigue pasando hasta ese momento.',ex:[["I'll finish it by Friday.",'','Lo termino para el viernes, a más tardar.'],["I'll be here until Friday.",'','Voy a estar acá hasta el viernes.']]},
+g:[['It will be ready ___ Friday.','by',['until','since'],'Va a estar listo para el viernes.','Es una fecha límite: by.'],['Yesterday I ___ the report.','finished',['finish','have finished'],'Ayer terminé el informe.','Con yesterday va el pasado simple.'],["Today I'm going to ___ on the dashboard.",'work',['working','worked'],'Hoy voy a trabajar en el tablero.','Después de going to va el verbo sin cambios.']],
+e:[["I'm agree with the plan.",'I agree with the plan.','Agree ya es el verbo: no lleva am.'],['I have finished it yesterday.','I finished it yesterday.','Con yesterday se usa el pasado simple.']],
+d:[[['Good morning! What did you work on yesterday?','','¡Buen día! ¿En qué trabajaste ayer?'],'Contá que ayer terminaste el informe de ventas.',['Yesterday I finished the sales report.','','Ayer terminé el informe de ventas.'],['Yesterday I finish the sales report.','Falta el pasado: finished.'],['Yesterday I will finish the sales report.','Will es futuro, y yesterday es pasado.']],
+[['Great. What are you going to do today?','','Genial. ¿Qué vas a hacer hoy?'],'Decí que vas a trabajar en el tablero.',["Today I'm going to work on the dashboard.",'','Hoy voy a trabajar en el tablero.'],['Today I going to work on the dashboard.',"Falta el verbo be: I'm going to."],['Today I worked on the dashboard.','Eso es pasado. Para planes: going to.']],
+[['Do you have any blockers?','','¿Hay algo que te frene?'],'Decí que sí: estás esperando al equipo de datos.',["Yes, I'm waiting for the data team.",'','Sí, estoy esperando al equipo de datos.'],["Yes, I'm waiting the data team.",'Wait siempre lleva for: waiting for.'],['Yes, I wait for the data team.','Está pasando ahora: I\'m waiting.']],
+[['What do you need from them?','','¿Qué necesitás de ellos?'],'Decí que necesitás que te manden los números actualizados.',['I need them to send me the updated numbers.','','Necesito que me manden los números actualizados.'],['I need that they send me the updated numbers.','En inglés es need + persona + to: need them to send.'],['I need them send me the updated numbers.','Falta to: need them to send.']],
+[['Okay. When will the dashboard be ready?','','Bien. ¿Cuándo va a estar listo el tablero?'],'Decí que va a estar listo para mañana.',['It will be ready by tomorrow.','','Va a estar listo para mañana.'],['It will be ready until tomorrow.','Para una fecha límite va by, no until.'],['It will ready by tomorrow.','Falta be: will be ready.']]],
+end:['Perfect. Thanks, have a good one!','','Perfecto. ¡Gracias, que tengas un buen día!']},
+
+{id:'en-entrevista',l:'en',lv:'Intermedio',t:'Entrevista: Product Analyst',go:'Presentate y contá un logro concreto',who:'Recruiter',
+w:[['background','','trayectoria, formación'],['strength','','punto fuerte'],['insight','','hallazgo útil'],['stakeholder','','parte interesada'],['to improve','','mejorar'],['to measure','','medir'],['challenge','','desafío'],['available','','disponible']],
+p:[['I have experience analyzing user data.','','Tengo experiencia analizando datos de usuarios.'],['In my last job, I improved the reporting process.','','En mi último trabajo mejoré el proceso de informes.'],['I measured the results every week.','','Medía los resultados todas las semanas.'],['One of my strengths is explaining data clearly.','','Uno de mis puntos fuertes es explicar datos con claridad.'],["I'm looking for a role with more impact.",'','Busco un puesto con más impacto.'],['I could start in two weeks.','','Podría empezar en dos semanas.']],
+tip:{t:'For o since',x:'Para algo que empezó antes y sigue, usá have + participio. "For" va con la duración; "since", con el momento de inicio.',ex:[["I've worked here for two years.",'','Trabajo acá hace dos años.'],["I've worked here since 2024.",'','Trabajo acá desde 2024.']]},
+g:[["I've worked in support ___ three years.",'for',['since','from'],'Trabajo en soporte hace tres años.','Three years es una duración: for.'],["I've lived in Israel ___ 2023.",'since',['for','during'],'Vivo en Israel desde 2023.','2023 es el momento de inicio: since.'],["I'm good ___ explaining data.",'at',['in','for'],'Soy bueno/a explicando datos.','Se dice good at + verbo con -ing.']],
+e:[['I work here since 2023.',"I've worked here since 2023.",'Si empezó antes y sigue: have worked.'],['I have 30 years old.',"I'm 30 years old.",'La edad va con be, no con have.']],
+d:[[['Thanks for coming in. Tell me about your background.','','Gracias por venir. Contame sobre tu trayectoria.'],'Contá que tenés experiencia analizando datos de usuarios.',['I have experience analyzing user data.','','Tengo experiencia analizando datos de usuarios.'],['I have experience analyze user data.','Después de experience va -ing: analyzing.'],['I am experience analyzing user data.','Se dice I have experience.']],
+[['What did you achieve in your last job?','','¿Qué lograste en tu último trabajo?'],'Decí que mejoraste el proceso de informes.',['In my last job, I improved the reporting process.','','En mi último trabajo mejoré el proceso de informes.'],['In my last job, I improve the reporting process.','Es un trabajo terminado: improved.'],['In my last job, I improved to the reporting process.','Improve no lleva to antes del objeto.']],
+[['How did you know it worked?','','¿Cómo supiste que funcionó?'],'Decí que medías los resultados todas las semanas.',['I measured the results every week.','','Medía los resultados todas las semanas.'],['I measured the results all the weeks.','"Todas las semanas" es every week.'],['I was measure the results every week.','Sobra was: I measured.']],
+[['What would you say is your main strength?','','¿Cuál dirías que es tu mayor punto fuerte?'],'Decí que uno de ellos es explicar datos con claridad.',['One of my strengths is explaining data clearly.','','Uno de mis puntos fuertes es explicar datos con claridad.'],['One of my strength is explaining data clearly.','Después de one of my va plural: strengths.'],['One of my strengths is explain data clearly.','Como sustantivo, el verbo va con -ing: explaining.']],
+[['And when could you start?','','¿Y cuándo podrías empezar?'],'Decí que podrías empezar en dos semanas.',['I could start in two weeks.','','Podría empezar en dos semanas.'],['I could to start in two weeks.','Después de could no va to.'],['I could start two weeks ago.','Ago es "hace". Para el futuro: in two weeks.']]],
+end:["Great. We'll be in touch soon.",'','Genial. Te contactamos pronto.']},
+
+{id:'en-bug',l:'en',lv:'Intermedio',t:'Reportar un bug',go:'Explicá qué pasa, a quién afecta y cómo reproducirlo',who:'Software engineer',
+w:[['to crash','','cerrarse de golpe'],['steps','','pasos'],['to reproduce','','reproducir (el error)'],['workaround','','solución provisoria'],['to fix','','arreglar'],['error message','','mensaje de error'],['to happen','','suceder'],['affected','','afectado']],
+p:[['The app crashes when I click the button.','','La app se cierra cuando toco el botón.'],['It happens every time.','','Pasa todas las veces.'],['It only affects mobile users.','','Solo afecta a los usuarios de celular.'],['I can show you the steps to reproduce it.','','Te puedo mostrar los pasos para reproducirlo.'],["I've found a workaround.",'','Encontré una solución provisoria.'],['When will it be fixed?','','¿Cuándo va a estar arreglado?']],
+tip:{t:'La -s de he, she, it',x:'En presente, con una app, una página o un error, el verbo lleva -s. En negativo, la -s pasa a doesn\'t.',ex:[['The app crashes.','','La app se cierra.'],["The page doesn't load.",'','La página no carga.']]},
+g:[['The app ___ when I log in.','crashes',['crash','crashing'],'La app se cierra cuando inicio sesión.','The app = it: el verbo lleva -es.'],['The bug was ___ yesterday.','fixed',['fix','fixing'],'El error se arregló ayer.','La voz pasiva es was + participio: fixed.'],['It ___ work on mobile.',"doesn't",["don't","isn't"],'No funciona en el celular.',"Con it, el negativo es doesn't."]],
+e:[["The page don't load.","The page doesn't load.","The page = it: doesn't."],['It appears me an error message.','I get an error message.','"Me aparece" se dice I get.']],
+d:[[["Hey, I saw your message. What's going on?",'','Hola, vi tu mensaje. ¿Qué está pasando?'],'Contá que la app se cierra cuando tocás el botón.',['The app crashes when I click the button.','','La app se cierra cuando toco el botón.'],['The app crash when I click the button.','The app = it: crashes.'],['The app crashes when I will click the button.','Después de when no va will.']],
+[['Does it happen every time?','','¿Pasa todas las veces?'],'Decí que sí, todas las veces.',['Yes, it happens every time.','','Sí, pasa todas las veces.'],['Yes, it happens all the times.','Se dice every time.'],['Yes, it is happen every time.','Sobra is: it happens.']],
+[['Who does it affect?','','¿A quién afecta?'],'Decí que solo afecta a usuarios de celular.',['It only affects mobile users.','','Solo afecta a los usuarios de celular.'],['It only affects to mobile users.','Affect no lleva to.'],['It only effects mobile users.','Effect es el sustantivo. El verbo es affect.']],
+[['Can you help me reproduce it?','','¿Me ayudás a reproducirlo?'],'Decí que claro, que le podés mostrar los pasos.',['Sure, I can show you the steps to reproduce it.','','Claro, te puedo mostrar los pasos para reproducirlo.'],['Sure, I can to show you the steps to reproduce it.','Después de can no va to.'],['Sure, I can show you the steps for reproduce it.','El propósito se dice con to: to reproduce.']],
+[["Thanks, that helps. I'll look into it now.",'','Gracias, eso ayuda. Lo reviso ahora.'],'Preguntá cuándo va a estar arreglado.',['Great. When will it be fixed?','','Genial. ¿Cuándo va a estar arreglado?'],['Great. When it will be fixed?','En preguntas, will va antes del sujeto.'],['Great. When will it be fix?','Falta el participio: fixed.']]],
+end:['Probably by the end of the day.','','Probablemente antes de que termine el día.']}
+];
+
+/* Temas nuevos y nivel 2 de cada tema. Mismo formato que lecciones.js.
+   En la charla, un número en lugar de la respuesta correcta apunta a esa frase de p. n:2 = nivel 2 del tema con el mismo id. */
+LESSONS.push(
+{id:'he-trabajo',l:'he',t:'Trabajo',go:'Avisá que llegás tarde y pedí un día libre',who:'Tu jefa',
+w:[['משמרת','mishméret','turno de trabajo'],['מנהל','menahél','jefe, gerente'],['משכורת','maskóret','sueldo'],['תלוש','tlush','recibo de sueldo'],['חופש','jófesh','día libre, vacaciones'],['ישיבה','yeshivá','reunión'],['לאחר','leajér','llegar tarde'],['לסיים','lesayém','terminar']],
+p:[['אני {מאחר|מאחרת} בעשר דקות, סליחה.','aní {meajér|meajéret} beéser dakót, slijá','Llego diez minutos tarde, perdón.'],['סיימתי את המשימה אתמול.','siyámti et hamesimá etmól','Terminé la tarea ayer.'],['אפשר לקחת יום חופש ביום חמישי?','efshár lakájat yom jófesh beyóm jamishí?','¿Puedo tomarme un día libre el jueves?'],['מתי מתחילה הישיבה?','matái matjilá hayeshivá?','¿Cuándo empieza la reunión?'],['לא הבנתי, אפשר להסביר שוב?','lo hevánti, efshár lehasbír shuv?','No entendí, ¿me lo explicás otra vez?'],['אני {יכול|יכולה} להחליף משמרת?','aní {yajól|yejolá} lehajlíf mishméret?','¿Puedo cambiar de turno?']],
+tip:{t:'"Yo" en pasado termina en תי',x:'Como la terminación ya dice quién habla, no hace falta poner אני.',ex:[['סיימתי','siyámti','terminé'],['הבנתי','hevánti','entendí']]},
+g:[['אתמול ___ את המשימה.','סיימתי',['לסיים','מסיים'],'Ayer terminé la tarea.','Con אתמול va el pasado: termina en תי.'],['הישיבה ___ בתשע.','מתחילה',['מתחיל','מתחילים'],'La reunión empieza a las nueve.','ישיבה es femenino: מתחילה.'],['אפשר ___ יום חופש?','לקחת',['לוקח','לקחתי'],'¿Puedo tomarme un día libre?','Después de אפשר va el infinitivo.']],
+e:[['אני {יכול מחליף|יכולה מחליפה} משמרת?','אני {יכול|יכולה} להחליף משמרת?','Después de יכול va el infinitivo: להחליף.'],['אני לא הבין.','לא הבנתי.','"Entendí" es הבנתי, con תי al final.']],
+d:[[['בוקר טוב, איפה {אתה|את}?','bóker tov, éifo {atá|at}?','Buen día, ¿dónde estás?'],'Decí que llegás diez minutos tarde y pedí perdón.',0,['אני לאחר בעשר דקות, סליחה.','לאחר es el infinitivo. En presente: מאחר o מאחרת.'],['אני {מאחר|מאחרת} בעשר שעות, סליחה.','שעות son horas. "Minutos" es דקות.']],
+[['בסדר. מה עם המשימה?','beséder. ma im hamesimá?','Bien. ¿Qué pasó con la tarea?'],'Contá que la terminaste ayer.',1,['סיימתי המשימה אתמול.','Falta את antes de המשימה.'],['אסיים את המשימה מחר.','Eso es "la voy a terminar mañana".']],
+[['מצוין. יש ישיבה היום.','metzuyán. yesh yeshivá hayóm','Excelente. Hoy hay reunión.'],'Preguntá cuándo empieza.',3,['מתי מתחיל הישיבה?','ישיבה es femenino: מתחילה.'],['איפה מתחילה הישיבה?','איפה es "dónde". "Cuándo" es מתי.']],
+[['באחת עשרה. נדבר על הפרויקט החדש.','beaját esré. nedabér al haproyékt hajadásh','A las once. Vamos a hablar del proyecto nuevo.'],'Decí que no entendiste y pedí que te lo explique otra vez.',4,['לא הבנתי, אפשר מסביר שוב?','Después de אפשר va el infinitivo: להסביר.'],['לא הבנתי, אפשר לשאול שוב?','לשאול es preguntar. "Explicar" es להסביר.']],
+[['בטח, אסביר בישיבה. עוד משהו?','bétaj, asbír bayeshivá. od máshehu?','Claro, lo explico en la reunión. ¿Algo más?'],'Pedí un día libre para el jueves.',2,['אפשר לקחת יום חופש ביום חמש?','El jueves es יום חמישי.'],['אפשר לתת יום חופש ביום חמישי?','לתת es dar. "Tomarse" es לקחת.']]],
+end:['כן, {תשלח|תשלחי} לי הודעה.','ken, {tishláj|tishlejí} li hodaá','Sí, mandame un mensaje.']},
+
+{id:'he-super',l:'he',t:'Supermercado',go:'Encontrá lo que buscás, pedí por peso y pagá',who:'Empleado del súper',
+w:[['עגלה','agalá','carrito'],['קופה','kupá','caja'],['שקית','sakít','bolsa'],['מבצע','mivtzá','oferta'],['קבלה','kabalá','recibo'],['מדף','madáf','estante'],['טרי','tarí','fresco'],['תוקף','tókef','vencimiento, validez']],
+p:[['סליחה, איפה החלב?','slijá, éifo hajaláv?','Perdón, ¿dónde está la leche?'],['המבצע עדיין בתוקף?','hamivtzá adáyin betókef?','¿La oferta sigue vigente?'],['אני {צריך|צריכה} חצי קילו גבינה צהובה.','aní {tzaríj|tzrijá} jatzí kílo gviná tzehubá','Necesito medio kilo de queso amarillo.'],['אפשר שתי שקיות, בבקשה?','efshár shtei sakiyót, bevakashá?','¿Me das dos bolsas, por favor?'],['אני {משלם|משלמת} בכרטיס.','aní {meshalém|meshalémet} bekartís','Pago con tarjeta.'],['אפשר לקבל קבלה?','efshár lekabél kabalá?','¿Me das el recibo?']],
+tip:{t:'Los números tienen género',x:'Con cosas femeninas: שתי, שלוש. Con cosas masculinas: שני, שלושה.',ex:[['שתי שקיות','shtei sakiyót','dos bolsas (fem.)'],['שני לחמים','shnei lejamím','dos panes (masc.)']]},
+g:[['אפשר ___ שקיות?','שתי',['שני','שניים'],'¿Me das dos bolsas?','שקית es femenino: שתי.'],['יש ___ לחמים.','שלושה',['שלוש','שלישי'],'Hay tres panes.','לחם es masculino: שלושה.'],['הגבינה ___.','טרייה',['טרי','טריים'],'El queso está fresco.','גבינה es femenino: טרייה.']],
+e:[['אפשר שני שקיות?','אפשר שתי שקיות?','שקית es femenino: שתי.'],['איפה יש החלב?','איפה החלב?','"Dónde está" es איפה solo, sin יש.']],
+d:[[['שלום, אפשר לעזור?','shalom, efshár laazór?','Hola, ¿te ayudo?'],'Preguntá dónde está la leche.',0,['סליחה, איפה יש החלב?','"Dónde está" es איפה solo, sin יש.'],['סליחה, מתי החלב?','מתי es "cuándo". "Dónde" es איפה.']],
+[['במקרר, ליד הגבינות.','bamekarér, leyád hagvinót','En la heladera, al lado de los quesos.'],'Pedí medio kilo de queso amarillo.',2,['אני {צריך|צריכה} חצי קילו גבינה צהוב.','גבינה es femenino: צהובה.'],['אני {צריך|צריכה} שני קילו גבינה צהובה.','Eso son dos kilos. "Medio" es חצי.']],
+[['הנה. עוד משהו?','hiné. od máshehu?','Acá está. ¿Algo más?'],'Preguntá si la oferta sigue vigente.',1,['המבצע עדיין בקופה?','קופה es la caja. "Vigente" es בתוקף.'],['המבצע כבר לא בתוקף?','Eso pregunta si ya no está vigente. "Todavía" es עדיין.']],
+[['כן, עד סוף השבוע. {אתה צריך|את צריכה} שקיות?','ken, ad sof hashavúa. {atá tzaríj|at tzrijá} sakiyót?','Sí, hasta el fin de semana. ¿Necesitás bolsas?'],'Pedí dos bolsas.',3,['אפשר שני שקיות, בבקשה?','שקית es femenino: שתי.'],['אפשר שתי קבלות, בבקשה?','קבלות son recibos. "Bolsas" es שקיות.']],
+[['בטח. מזומן או כרטיס?','bétaj. mezumán o kartís?','Claro. ¿Efectivo o tarjeta?'],'Decí que pagás con tarjeta.',4,['אני לשלם בכרטיס.','לשלם es el infinitivo. En presente: משלם o משלמת.'],['אני {משלם|משלמת} במזומן.','Eso es "pago en efectivo".']]],
+end:['תודה, יום נעים!','todá, yom naím!','Gracias, ¡que tengas un lindo día!']},
+
+{id:'he-calle',l:'he',t:'Preguntar en la calle',go:'Preguntá cómo llegar y entendé las indicaciones',who:'Una persona en la calle',
+w:[['רחוב','rejóv','calle'],['פינה','piná','esquina'],['רמזור','ramzór','semáforo'],['ישר','yashár','derecho'],['ימינה','yamína','a la derecha'],['שמאלה','smóla','a la izquierda'],['קרוב','karóv','cerca'],['ללכת ברגל','laléjet baréguel','ir a pie']],
+p:[['סליחה, איך מגיעים לתחנת הרכבת?','slijá, ej maguiím letajanát harakévet?','Perdón, ¿cómo se llega a la estación de tren?'],['זה רחוק מכאן?','ze rajók mikán?','¿Está lejos de acá?'],['אפשר ללכת ברגל?','efshár laléjet baréguel?','¿Se puede ir a pie?'],['לפנות ימינה או שמאלה?','lifnót yamína o smóla?','¿Doblo a la derecha o a la izquierda?'],['אפשר לראות את זה במפה?','efshár lir\'ót et ze bamapá?','¿Se puede ver en el mapa?'],['תודה על העזרה!','todá al haezrá!','¡Gracias por la ayuda!']],
+tip:{t:'"Se llega", "se dice"',x:'Para hablar en general, el verbo va en plural y sin sujeto.',ex:[['איך אומרים את זה בעברית?','ej omrím et ze beivrít?','¿Cómo se dice esto en hebreo?'],['איפה קונים כרטיס?','éifo koním kartís?','¿Dónde se compra un boleto?']]},
+g:[['איך ___ לתחנה?','מגיעים',['מגיע','הגעתי'],'¿Cómo se llega a la estación?','Para "se llega", plural y sin sujeto.'],['תודה ___ העזרה!','על',['של','את'],'¡Gracias por la ayuda!','Se agradece con על.'],['אחרי הרמזור לפנות ___.','ימינה',['ימני','ימים'],'Después del semáforo, doblar a la derecha.','La ה final indica dirección: "hacia la derecha".']],
+e:[['תודה בשביל העזרה.','תודה על העזרה.','"Gracias por" es תודה על.'],['אפשר הולך ברגל?','אפשר ללכת ברגל?','Después de אפשר va el infinitivo: ללכת.']],
+d:[[['כן, {אתה צריך|את צריכה} עזרה?','ken, {atá tzaríj|at tzrijá} ezrá?','Sí, ¿necesitás ayuda?'],'Preguntá cómo se llega a la estación de tren.',0,['סליחה, איך מגיע לתחנת הרכבת?','Para "se llega" va el plural: מגיעים.'],['סליחה, מתי מגיעים לתחנת הרכבת?','מתי es "cuándo". "Cómo" es איך.']],
+[['ללכת ישר עד הרמזור.','laléjet yashár ad haramzór','Hay que ir derecho hasta el semáforo.'],'Preguntá si doblás a la derecha o a la izquierda.',3,['לפנה ימינה או שמאלה?','El infinitivo es לפנות.'],['לפנות ימינה או ישר?','ישר es "derecho". "A la izquierda" es שמאלה.']],
+[['שמאלה, ואז עוד חמש דקות.','smóla, veáz od jamésh dakót','A la izquierda, y después cinco minutos más.'],'Preguntá si se puede ir a pie.',2,['אפשר הולך ברגל?','Después de אפשר va el infinitivo: ללכת.'],['אפשר לנסוע באוטובוס?','Eso es ir en colectivo. "A pie" es ברגל.']],
+[['כן, זה ממש קרוב.','ken, ze mamásh karóv','Sí, está muy cerca.'],'Preguntá si se puede ver en el mapa.',4,['אפשר לראות זה במפה?','Falta את: לראות את זה.'],['אפשר לקנות את זה במפה?','לקנות es comprar. "Ver" es לראות.']],
+[['בטח, הנה התחנה.','bétaj, hiné hatajaná','Claro, acá está la estación.'],'Agradecé la ayuda.',5,['תודה בשביל העזרה!','"Gracias por" es תודה על.'],['תודה על העבודה!','עבודה es trabajo. "Ayuda" es עזרה.']]],
+end:['בשמחה. בהצלחה!','besimjá. behatzlajá!','Con gusto. ¡Suerte!']},
+
+{id:'he-colectivo',l:'he',t:'Colectivo',go:'Preguntá si va a tu destino y dónde bajar',who:'Chofer',
+w:[['תחנה','tajaná','parada, estación'],['קו','kav','línea'],['נהג','nahág','chofer'],['נסיעה','nesiyá','viaje'],['לרדת','larédet','bajar'],['לעלות','laalót','subir'],['להחליף','lehajlíf','cambiar'],['עיכוב','ikúv','demora']],
+p:[['האוטובוס הזה מגיע למרכז העיר?','haótobus hazé maguía lemerkáz haír?','¿Este colectivo va al centro?'],['באיזו תחנה אני {צריך|צריכה} לרדת?','beéizo tajaná aní {tzaríj|tzrijá} larédet?','¿En qué parada me tengo que bajar?'],['צריך להחליף אוטובוס?','tzaríj lehajlíf ótobus?','¿Hay que cambiar de colectivo?'],['כמה זמן הנסיעה?','káma zman hanesiyá?','¿Cuánto dura el viaje?'],['אפשר להגיד לי מתי לרדת?','efshár lehaguíd li matái larédet?','¿Me podés avisar cuándo bajar?'],['מתי האוטובוס הבא?','matái haótobus habá?','¿Cuándo pasa el próximo colectivo?']],
+tip:{t:'"Próximo" también concuerda',x:'Con masculino, הבא. Con femenino, הבאה. Las dos palabras llevan ה.',ex:[['האוטובוס הבא','haótobus habá','el próximo colectivo'],['התחנה הבאה','hatajaná habaá','la próxima parada']]},
+g:[['אני {צריך|צריכה} ___ בתחנה הבאה.','לרדת',['{יורד|יורדת}','ירדתי'],'Me tengo que bajar en la próxima parada.','Después de צריך va el infinitivo.'],['האוטובוס ___ למרכז העיר?','מגיע',['מגיעה','מגיעים'],'¿El colectivo va al centro?','אוטובוס es masculino singular.'],['מה התחנה ___?','הבאה',['הבא','הבאים'],'¿Cuál es la próxima parada?','תחנה es femenino: הבאה.']],
+e:[['אני {צריך יורד|צריכה יורדת} בתחנה הבאה.','אני {צריך|צריכה} לרדת בתחנה הבאה.','Después de צריך va el infinitivo: לרדת.'],['מתי האוטובוס הבאה?','מתי האוטובוס הבא?','אוטובוס es masculino: הבא.']],
+d:[[['שלום, לאן?','shalom, leán?','Hola, ¿a dónde?'],'Preguntá si este colectivo va al centro.',0,['האוטובוס הזה מגיעה למרכז העיר?','אוטובוס es masculino: מגיע.'],['האוטובוס הזה מגיע ממרכז העיר?','מ es "desde". "Hacia" es ל.']],
+[['כן, {תעלה|תעלי}.','ken, {taalé|taalí}','Sí, subí.'],'Preguntá si hay que cambiar de colectivo.',2,['צריך מחליף אוטובוס?','Después de צריך va el infinitivo: להחליף.'],['צריך לחכות לאוטובוס?','לחכות es esperar. "Cambiar" es להחליף.']],
+[['לא, אבל יש הרבה תחנות.','lo, avál yesh harbé tajanót','No, pero hay muchas paradas.'],'Preguntá cuánto dura el viaje.',3,['כמה עולה הנסיעה?','Eso es "¿cuánto cuesta?".'],['מתי זמן הנסיעה?','מתי es "cuándo". "Cuánto tiempo" es כמה זמן.']],
+[['בערך חצי שעה.','beérej jatzí shaá','Más o menos media hora.'],'Preguntá en qué parada te tenés que bajar.',1,['באיזו תחנה אני {צריך|צריכה} לעלות?','לעלות es subir. "Bajar" es לרדת.'],['באיזו תחנה אני {צריך יורד|צריכה יורדת}?','Después de צריך va el infinitivo: לרדת.']],
+[['בתחנה ליד השוק.','batajaná leyád hashúk','En la parada al lado del mercado.'],'Pedile que te avise cuándo bajar.',4,['אפשר להגיד אותי מתי לרדת?','"Decirme" es להגיד לי.'],['אפשר להגיד לי למה לרדת?','למה es "por qué". "Cuándo" es מתי.']]],
+end:['אין בעיה, אני אגיד {לך|לך}.','ein beayá, aní agíd {lejá|laj}','No hay problema, te aviso.']},
+
+{id:'he-cafe',l:'he',t:'Café y restaurante',go:'Pedí mesa, encargá la comida y pagá',who:'Mozo',
+w:[['תפריט','tafrít','menú'],['מלצר','meltzár','mozo'],['מנה','maná','plato, porción'],['חריף','jaríf','picante'],['טעים','taím','rico'],['להזמין','lehazmín','pedir, reservar'],['שולחן','shulján','mesa'],['בלי','bli','sin']],
+p:[['שולחן לשניים, בבקשה.','shulján lishnáyim, bevakashá','Mesa para dos, por favor.'],['אפשר לקבל תפריט?','efshár lekabél tafrít?','¿Me traés el menú?'],['אני רוצה להזמין סלט בלי בצל.','aní {rotzé|rotzá} lehazmín salát bli batzál','Quiero pedir una ensalada sin cebolla.'],['המנה הזאת חריפה?','hamaná hazót jarifá?','¿Este plato es picante?'],['זה היה טעים מאוד.','ze hayá taím meód','Estuvo muy rico.'],['אפשר חשבון, בבקשה?','efshár jeshbón, bevakashá?','¿La cuenta, por favor?']],
+tip:{t:'Este y esta: הזה y הזאת',x:'Van después del sustantivo, que también lleva ה.',ex:[['הסלט הזה','hasalát hazé','esta ensalada (masc.)'],['המנה הזאת','hamaná hazót','este plato (fem.)']]},
+g:[['המנה ___ חריפה?','הזאת',['הזה','האלה'],'¿Este plato es picante?','מנה es femenino: הזאת.'],['סלט ___ בצל, בבקשה.','בלי',['אין','לא'],'Una ensalada sin cebolla, por favor.','"Sin" es בלי.'],['אני רוצה ___ קפה.','להזמין',['{מזמין|מזמינה}','הזמנתי'],'Quiero pedir un café.','Después de רוצה va el infinitivo.']],
+e:[['המנה הזה חריף?','המנה הזאת חריפה?','מנה es femenino: הזאת y חריפה.'],['אני רוצה סלט לא בצל.','אני רוצה סלט בלי בצל.','"Sin" es בלי, no לא.']],
+d:[[['ערב טוב. כמה אתם?','érev tov. káma atém?','Buenas noches. ¿Cuántos son?'],'Pedí una mesa para dos.',0,['שולחן לשתי, בבקשה.','"Para dos" personas es לשניים.'],['שולחן שני, בבקשה.','Eso es "segunda mesa".']],
+[['בבקשה, אפשר לשבת כאן.','bevakashá, efshár lashévet kan','Adelante, se pueden sentar acá.'],'Pedí el menú.',1,['אפשר מקבל תפריט?','Después de אפשר va el infinitivo: לקבל.'],['אפשר לקבל קבלה?','קבלה es el recibo. "Menú" es תפריט.']],
+[['הנה. מה תרצו להזמין?','hiné. ma tirtzú lehazmín?','Acá está. ¿Qué quieren pedir?'],'Pedí una ensalada sin cebolla.',2,['אני רוצה להזמין סלט אין בצל.','אין es "no hay". "Sin" es בלי.'],['אני רוצה להזמין סלט עם בצל.','עם es "con". "Sin" es בלי.']],
+[['אני ממליץ גם על המנה הזאת.','aní mamlítz gam al hamaná hazót','También recomiendo este plato.'],'Preguntá si es picante.',3,['המנה הזה חריף?','מנה es femenino: הזאת y חריפה.'],['המנה הזאת טעימה?','טעימה es "rica". "Picante" es חריפה.']],
+[['לא, בכלל לא. ואיך היה הסלט?','lo, bijlál lo. veéj hayá hasalát?','No, para nada. ¿Y qué tal estuvo la ensalada?'],'Decí que estuvo muy rica.',4,['זה היה טעימה מאוד.','Con זה va el masculino: טעים.'],['זה יהיה טעים מאוד.','יהיה es futuro. "Estuvo" es היה.']]],
+end:['תודה! הנה החשבון.','todá! hiné hajeshbón','¡Gracias! Acá está la cuenta.']},
+
+{id:'en-colegas',l:'en',t:'Charla con colegas',go:'Hablá del fin de semana e invitá un café',who:'Un colega',
+w:[['weekend','','fin de semana'],['traffic','','tránsito'],['to relax','','descansar'],['to hang out','','pasar el rato con alguien'],['busy','','ocupado'],['lately','','últimamente'],['to catch up','','ponerse al día'],['holidays','','fiestas, vacaciones']],
+p:[['It was great, thanks. I went hiking with friends.','','Estuvo genial, gracias. Fui de caminata con amigos.'],['How about you?','','¿Y vos?'],["I've been pretty busy lately.",'','Estuve bastante ocupado/a últimamente.'],['Do you want to grab a coffee?','','¿Querés ir por un café?'],["I'm looking forward to the holidays.",'','Tengo muchas ganas de que lleguen las fiestas.'],["Let's catch up later.",'','Pongámonos al día más tarde.']],
+tip:{t:'Looking forward to',x:'Significa que algo te da ganas. Después va un sustantivo o un verbo con -ing.',ex:[["I'm looking forward to the trip.",'','Tengo muchas ganas de hacer el viaje.'],["I'm looking forward to seeing you.",'','Tengo muchas ganas de verte.']]},
+g:[["I'm looking forward to ___ you.",'seeing',['see','saw'],'Tengo muchas ganas de verte.','Después de looking forward to va -ing.'],['Last weekend I ___ hiking.','went',['go','have gone'],'El fin de semana pasado fui de caminata.','Con last weekend va el pasado simple.'],["I've been busy ___.",'lately',['ago','yesterday'],'Estuve ocupado/a últimamente.','Con have been va lately. Yesterday pide pasado simple.']],
+e:[["I'm looking forward to see you.","I'm looking forward to seeing you.",'Después de looking forward to va -ing.'],['I very like coffee.','I really like coffee.','Very no va antes de un verbo: really like.']],
+d:[[['Hey! How was your weekend?','','¡Hola! ¿Qué tal tu fin de semana?'],'Decí que estuvo genial y que fuiste de caminata con amigos.',0,['It was great, thanks. I go hiking with friends.','Es pasado: went.'],['It was great, thanks. I went to hiking with friends.','Se dice go hiking, sin to.']],
+[["Nice! I just stayed home. How's work going?",'','¡Qué bueno! Yo me quedé en casa. ¿Cómo va el trabajo?'],'Contá que estuviste bastante ocupado/a últimamente.',2,["I've been pretty busy yesterday.",'Yesterday pide pasado simple. Con have been va lately.'],["I've been pretty easy lately.",'Easy es "fácil". "Ocupado" es busy.']],
+[['Same here. I really need a break.','','Yo también. Necesito un descanso.'],'Invitá un café.',3,['Do you want grab a coffee?','Falta to: want to grab.'],['Do you want to grab a copy?','Copy es "copia". "Café" es coffee.']],
+[["Sure, I'd love to! Any plans for the holidays?",'','¡Dale, me encantaría! ¿Planes para las fiestas?'],'Decí que tenés muchas ganas de que lleguen.',4,["I'm looking forward the holidays.",'Falta to: looking forward to.'],["I'm looking for the holidays.",'Looking for es "buscar".']],
+[['Me too! Oh, I have a meeting in five minutes.','','¡Yo también! Uy, tengo una reunión en cinco minutos.'],'Proponé ponerse al día más tarde.',5,["Let's to catch up later.","Después de let's va el verbo sin to."],["Let's wake up later.",'Wake up es "despertarse".']]],
+end:['Sounds good. See you later!','','Me parece bien. ¡Nos vemos!']},
+
+{id:'en-datos',l:'en',t:'Presentar datos',go:'Mostrá un gráfico, explicá cambios y recomendá algo',who:'Product manager',
+w:[['trend','','tendencia'],['to increase','','aumentar'],['to drop','','caer, bajar'],['average','','promedio'],['sample','','muestra'],['conversion rate','','tasa de conversión'],['compared to','','en comparación con'],['sign-up','','registro de un usuario']],
+p:[['Sign-ups increased by ten percent.','','Los registros aumentaron un diez por ciento.'],['The conversion rate dropped last month.','','La tasa de conversión bajó el mes pasado.'],['Compared to May, June was stronger.','','En comparación con mayo, junio fue más fuerte.'],["We don't have enough data yet.",'','Todavía no tenemos suficientes datos.'],['I recommend testing a shorter form.','','Recomiendo probar un formulario más corto.'],['This chart shows the main trend.','','Este gráfico muestra la tendencia principal.']],
+tip:{t:'Increased by o increased to',x:'"By" dice cuánto cambió. "To" dice a qué valor llegó.',ex:[['It increased by five percent.','','Aumentó un cinco por ciento.'],['It increased to fifty percent.','','Subió hasta el cincuenta por ciento.']]},
+g:[['Sales grew ___ five percent last month.','by',['in','of'],'Las ventas crecieron un cinco por ciento el mes pasado.','Para cuánto cambió: by.'],['I recommend ___ a new version.','testing',['to test','test'],'Recomiendo probar una versión nueva.','Después de recommend va -ing.'],['___ to last year, we grew.','Compared',['Comparing','Compare'],'En comparación con el año pasado, crecimos.','La expresión fija es compared to.']],
+e:[['I recommend to test it.','I recommend testing it.','Después de recommend va -ing.'],['People is happy with the change.','People are happy with the change.','People es plural: are.']],
+d:[[["Hi! What are we looking at?",'','¡Hola! ¿Qué estamos viendo?'],'Decí que el gráfico muestra la tendencia principal.',5,['This chart show the main trend.','This chart = it: shows.'],['This chart shows the main train.','Train es "tren". "Tendencia" es trend.']],
+[['Interesting. How did sign-ups do?','','Interesante. ¿Cómo anduvieron los registros?'],'Decí que aumentaron un diez por ciento.',0,['Sign-ups increased in ten percent.','Para cuánto cambió va by, no in.'],['Sign-ups dropped by ten percent.','Dropped es "bajaron".']],
+[['Good news. Is there any bad news?','','Buenas noticias. ¿Hay alguna mala?'],'Decí que sí: la tasa de conversión bajó el mes pasado.',['Yes, the conversion rate dropped last month.','','Sí, la tasa de conversión bajó el mes pasado.'],['Yes, the conversion rate has dropped last month.','Con last month va el pasado simple: dropped.'],['Yes, the conversion rate was drop last month.','Sobra was, y el pasado es dropped.']],
+[['Do we know why?','','¿Sabemos por qué?'],'Decí que no del todo: todavía no hay suficientes datos.',["Not really. We don't have enough data yet.",'','No del todo. Todavía no tenemos suficientes datos.'],["Not really. We don't have data enough yet.",'Enough va antes del sustantivo: enough data.'],["Not really. We don't have enough data already.",'En negativo, "todavía" es yet.']],
+[['So what do you suggest?','','Entonces, ¿qué sugerís?'],'Recomendá probar un formulario más corto.',4,['I recommend to test a shorter form.','Después de recommend va -ing: testing.'],['I recommend testing a more short form.','El comparativo de short es shorter.']]],
+end:["Great, let's try it.",'','Genial, probemos.']},
+
+/* ---------- nivel 2 ---------- */
+{id:'he-banco-2',n:2,l:'he',t:'Banco',go:'Bloqueá una tarjeta y pedí un préstamo',who:'Empleada del banco',
+w:[['הלוואה','halvaá','préstamo'],['לחסום','lajsóm','bloquear'],['חיוב','jiyúv','cargo en la cuenta'],['ריבית','ribít','interés'],['תשלומים','tashlumím','cuotas'],['אישור','ishúr','aprobación, comprobante']],
+p:[['איבדתי את הכרטיס, אפשר לחסום אותו?','ibádti et hakartís, efshár lajsóm otó?','Perdí la tarjeta, ¿se puede bloquear?'],['יש חיוב שאני לא {מכיר|מכירה}.','yesh jiyúv sheaní lo {makír|makirá}','Hay un cargo que no reconozco.'],['אני רוצה לקחת הלוואה קטנה.','aní {rotzé|rotzá} lakájat halvaá ktaná','Quiero sacar un préstamo chico.'],['מה הריבית, ובכמה תשלומים?','ma haribít, uvejáma tashlumím?','¿Cuál es el interés y en cuántas cuotas?']],
+tip:{t:'Lo y la: אותו y אותה',x:'Reemplazan algo ya nombrado y copian su género en hebreo. כרטיס es masculino; עמלה, femenino.',ex:[['לחסום אותו','lajsóm otó','bloquearla (la tarjeta)'],['לבטל אותה','levatél otá','cancelarla (la comisión)']]},
+g:[['איבדתי את הכרטיס. אפשר לחסום ___?','אותו',['אותה','לו'],'Perdí la tarjeta. ¿Se puede bloquear?','כרטיס es masculino: אותו.'],['אני רוצה הלוואה ___.','קטנה',['קטן','קטנים'],'Quiero un préstamo chico.','הלוואה es femenino: קטנה.']],
+e:[['יש חיוב אני לא {מכיר|מכירה}.','יש חיוב שאני לא {מכיר|מכירה}.','"Que" es ש, pegada a la palabra siguiente.']],
+d:[[['שלום, מה קרה?','shalom, ma kará?','Hola, ¿qué pasó?'],'Decí que perdiste la tarjeta y preguntá si se puede bloquear.',0,['איבדתי את הכרטיס, אפשר לחסום אותה?','כרטיס es masculino: אותו.'],['מצאתי את הכרטיס, אפשר לחסום אותו?','מצאתי es "encontré". "Perdí" es איבדתי.']],
+[['חסמתי אותו. יש עוד משהו?','jasámti otó. yesh od máshehu?','Ya la bloqueé. ¿Algo más?'],'Decí que hay un cargo que no reconocés.',1,['יש חיוב אני לא {מכיר|מכירה}.','Falta "que": שאני.'],['יש חשבון שאני לא {מכיר|מכירה}.','חשבון es cuenta. "Cargo" es חיוב.']],
+[['אנחנו נבדוק את זה. אפשר לעזור בעוד משהו?','anájnu nivdók et ze. efshár laazór beód máshehu?','Lo vamos a revisar. ¿Te ayudo con algo más?'],'Decí que querés sacar un préstamo chico.',2,['אני רוצה לקחת הלוואה קטן.','הלוואה es femenino: קטנה.'],['אני רוצה לתת הלוואה קטנה.','לתת es dar. "Sacar" un préstamo es לקחת.']],
+[['עד עשרים אלף שקל זה אפשרי.','ad esrím élef shékel ze efsharí','Hasta veinte mil shékels es posible.'],'Preguntá el interés y en cuántas cuotas.',3,['מי הריבית, ובכמה תשלומים?','מי es "quién". "Cuál" acá es מה.'],['מה העמלה, ובכמה תשלומים?','עמלה es comisión. "Interés" es ריבית.']]],
+end:['ארבעה אחוזים, בעשרה תשלומים.','arbaá ajuzím, beasará tashlumím','Cuatro por ciento, en diez cuotas.']},
+
+{id:'he-kupa-2',n:2,l:'he',t:'Kupat Jolim',go:'Explicale tus síntomas al médico y pedí un certificado',who:'Médico',
+w:[['כדור','kadúr','pastilla'],['שיעול','shiúl','tos'],['סחרחורת','sjarjóret','mareo'],['צילום','tzilúm','radiografía'],['לחץ דם','lájatz dam','presión arterial'],['תופעות לוואי','tofaót levái','efectos secundarios']],
+p:[['השיעול מחמיר בלילה.','hashiúl majmír baláila','La tos empeora de noche.'],['אני {לוקח|לוקחת} כדור אחד ביום ללחץ דם.','aní {lokéaj|lokájat} kadúr ejád beyóm lelájatz dam','Tomo una pastilla por día para la presión.'],['יש תופעות לוואי לתרופה הזאת?','yesh tofaót levái latrufá hazót?','¿Este remedio tiene efectos secundarios?'],['אני {צריך|צריכה} אישור מחלה לעבודה.','aní {tzaríj|tzrijá} ishúr majalá laavodá','Necesito un certificado médico para el trabajo.']],
+tip:{t:'Por día, por semana',x:'La frecuencia se dice con ב: ביום, בשבוע.',ex:[['פעמיים ביום','paamáyim beyóm','dos veces por día'],['פעם בשבוע','páam beshavúa','una vez por semana']]},
+g:[['לקחת את התרופה פעמיים ___.','ביום',['היום','יומיים'],'Tomar el remedio dos veces por día.','"Por día" es ביום.'],['השיעול ___ בלילה.','מחמיר',['מחמירה','מחמירים'],'La tos empeora de noche.','שיעול es masculino.']],
+e:[['אני {לוקח|לוקחת} אחד כדור ביום.','אני {לוקח|לוקחת} כדור אחד ביום.','"Uno" va después del sustantivo: כדור אחד.']],
+d:[[['שלום, מה מפריע {לך|לך}?','shalom, ma mafría {lejá|laj}?','Hola, ¿qué te molesta?'],'Contá que la tos empeora de noche.',0,['השיעול מחמירה בלילה.','שיעול es masculino: מחמיר.'],['השיעול עובר בלילה.','עובר es "se pasa". "Empeora" es מחמיר.']],
+[['{אתה לוקח|את לוקחת} תרופות?','{atá lokéaj|at lokájat} trufót?','¿Tomás algún remedio?'],'Decí que tomás una pastilla por día para la presión.',1,['אני {לוקח|לוקחת} אחד כדור ביום ללחץ דם.','"Uno" va después: כדור אחד.'],['אני {לוקח|לוקחת} כדור אחד בשבוע ללחץ דם.','בשבוע es "por semana".']],
+[['אני רושם {לך|לך} סירופ לשיעול.','aní roshém {lejá|laj} sirop lashiúl','Te receto un jarabe para la tos.'],'Preguntá si tiene efectos secundarios.',2,['יש תופעות לוואי לתרופה הזה?','תרופה es femenino: הזאת.'],['יש מרשם לתרופה הזאת?','מרשם es receta. Los efectos son תופעות לוואי.']],
+[['לפעמים עייפות. כדאי לנוח יומיים בבית.','lif\'amím ayefút. kedái lanúaj yomáyim babáyit','A veces, cansancio. Conviene descansar dos días en casa.'],'Pedí un certificado médico para el trabajo.',3,['אני {צריך|צריכה} אישור מחלה לעבוד.','לעבוד es trabajar. "Para el trabajo" es לעבודה.'],['אני {צריך|צריכה} חופש מהעבודה.','Eso es "necesito vacaciones".']]],
+end:['בטח, אני מדפיס אותו עכשיו.','bétaj, aní madpís otó ajsháv','Claro, lo imprimo ahora.']},
+
+{id:'he-alquiler-2',n:2,l:'he',t:'Alquilar un departamento',go:'Reclamá arreglos y extendé el contrato',who:'Dueña del departamento',
+w:[['נזילה','nezilá','pérdida de agua'],['דוד','dud','termotanque'],['שכן','shajén','vecino'],['רעש','ráash','ruido'],['להאריך','lehaaríj','extender'],['תיקון','tikún','arreglo']],
+p:[['יש נזילה במטבח מאתמול.','yesh nezilá bamitbáj meetmól','Hay una pérdida de agua en la cocina desde ayer.'],['הדוד לא עובד ואין מים חמים.','hadúd lo ovéd veéin máyim jamím','El termotanque no funciona y no hay agua caliente.'],['מי משלם על התיקון?','mi meshalém al hatikún?','¿Quién paga el arreglo?'],['אני רוצה להאריך את החוזה בשנה.','aní {rotzé|rotzá} lehaaríj et hajozé beshaná','Quiero extender el contrato un año.']],
+tip:{t:'"No hay" es אין',x:'יש es "hay" y אין es "no hay". No se dice לא יש.',ex:[['אין מים','ein máyim','no hay agua'],['אין חשמל','ein jashmál','no hay luz']]},
+g:[['___ מים חמים.','אין',['לא','בלי'],'No hay agua caliente.','"No hay" es אין.'],['המים ___.','חמים',['חם','חמה'],'El agua está caliente.','מים siempre va en plural: חמים.']],
+e:[['לא יש מים חמים.','אין מים חמים.','"No hay" es אין, no לא יש.']],
+d:[[['שלום, הכול בסדר בדירה?','shalom, hakól beséder badirá?','Hola, ¿todo bien en el departamento?'],'Contá que hay una pérdida de agua en la cocina desde ayer.',0,['יש נזילה במטבח ממחר.','ממחר es "desde mañana". "Desde ayer" es מאתמול.'],['יש רעש במטבח מאתמול.','רעש es ruido. "Pérdida de agua" es נזילה.']],
+[['אני אשלח שרברב. יש עוד בעיה?','aní eshláj shravráv. yesh od beayá?','Mando un plomero. ¿Hay otro problema?'],'Decí que el termotanque no funciona y no hay agua caliente.',1,['הדוד לא עובד ולא יש מים חמים.','"No hay" es אין.'],['הדוד לא עובדת ואין מים חמים.','דוד es masculino: עובד.']],
+[['אני מבינה. נתקן גם את זה.','aní meviná. netakén gam et ze','Entiendo. Eso también lo arreglamos.'],'Preguntá quién paga el arreglo.',2,['מי משלם את התיקון?','Pagar por un arreglo es לשלם על.'],['מתי משלמים על התיקון?','מתי es "cuándo". "Quién" es מי.']],
+[['אני. והחוזה נגמר בקרוב, לא?','aní. vehajozé nigmár bekaróv, lo?','Yo. Y el contrato termina pronto, ¿no?'],'Decí que querés extenderlo un año.',3,['אני רוצה להאריך החוזה בשנה.','Falta את antes de החוזה.'],['אני רוצה לסיים את החוזה השנה.','לסיים es terminar. "Extender" es להאריך.']]],
+end:['בשמחה. אכין חוזה חדש.','besimjá. ajín jozé jadásh','Con gusto. Preparo un contrato nuevo.']},
+
+{id:'he-trabajo-2',n:2,l:'he',t:'Trabajo',go:'Reclamá horas que faltan y pedí un aumento',who:'Recursos Humanos',
+w:[['שעות נוספות','shaót nosafót','horas extra'],['חסר','jasér','falta (algo)'],['לתקן','letakén','corregir, arreglar'],['ניכוי','nikúy','descuento del sueldo'],['ותק','vétek','antigüedad'],['העלאה','haalaá','aumento']],
+p:[['יש טעות בתלוש המשכורת שלי.','yesh taút bitlúsh hamaskóret shelí','Hay un error en mi recibo de sueldo.'],['חסרות לי חמש שעות נוספות.','jaserót li jamésh shaót nosafót','Me faltan cinco horas extra.'],['עד מתי אפשר לתקן את זה?','ad matái efshár letakén et ze?','¿Hasta cuándo se puede corregir?'],['אני {עובד|עובדת} כאן שנה, ואני רוצה לדבר על העלאה.','aní {ovéd|ovédet} kan shaná, vaaní {rotzé|rotzá} ledabér al haalaá','Trabajo acá hace un año y quiero hablar de un aumento.']],
+tip:{t:'"Me falta" concuerda con lo que falta',x:'Igual que כואב לי: no concuerda con vos, sino con la cosa.',ex:[['חסר לי יום','jasér li yom','me falta un día'],['חסרות לי שעות','jaserót li shaót','me faltan horas']]},
+g:[['___ לי שעות נוספות.','חסרות',['חסר','חסרה'],'Me faltan horas extra.','שעות es femenino plural: חסרות.'],['אני רוצה לדבר ___ העלאה.','על',['של','את'],'Quiero hablar de un aumento.','"Hablar de" es לדבר על.']],
+e:[['אני חסר חמש שעות.','חסרות לי חמש שעות.','"Me faltan" es חסרות לי, sin אני.']],
+d:[[['שלום, במה אפשר לעזור?','shalom, bamé efshár laazór?','Hola, ¿en qué te puedo ayudar?'],'Decí que hay un error en tu recibo de sueldo.',0,['אני טעות בתלוש המשכורת שלי.','"Hay" es יש, no אני.'],['יש העלאה בתלוש המשכורת שלי.','העלאה es aumento. "Error" es טעות.']],
+[['מה חסר?','ma jasér?','¿Qué falta?'],'Decí que te faltan cinco horas extra.',1,['אני חסר חמש שעות נוספות.','"Me faltan" es חסרות לי, sin אני.'],['חסרים לי חמישה ימי חופש.','Eso son cinco días libres.']],
+[['{אתה צודק|את צודקת}. אני אבדוק.','{atá tzodék|at tzodéket}. aní evdók','Tenés razón. Lo reviso.'],'Preguntá hasta cuándo se puede corregir.',2,['עד מתי אפשר מתקן את זה?','Después de אפשר va el infinitivo: לתקן.'],['ממתי אפשר לתקן את זה?','ממתי es "desde cuándo". "Hasta cuándo" es עד מתי.']],
+[['עד סוף החודש. יש עוד משהו?','ad sof hajódesh. yesh od máshehu?','Hasta fin de mes. ¿Algo más?'],'Decí que trabajás ahí hace un año y querés hablar de un aumento.',3,['אני {עובד|עובדת} כאן שנה, ואני רוצה לדבר עם העלאה.','עם es "con". "Hablar de" es לדבר על.'],['אני {עובד|עובדת} כאן שנה, ואני רוצה לדבר על חופש.','חופש son vacaciones. "Aumento" es העלאה.']]],
+end:['בסדר, נקבע פגישה לשבוע הבא.','beséder, nikbá pguishá lashavúa habá','Bien, fijamos una reunión para la semana que viene.']},
+
+{id:'he-super-2',n:2,l:'he',t:'Supermercado',go:'Reclamá un cobro equivocado y devolvé un producto',who:'Cajera',
+w:[['להחזיר','lehajzír','devolver'],['פג תוקף','pag tókef','venció'],['טעות','taút','error'],['מחיר','mejír','precio'],['זיכוי','zikúy','nota de crédito'],['אחראי','ajarái','encargado']],
+p:[['חייבתם אותי פעמיים על הלחם.','jiyávtem otí paamáyim al haléjem','Me cobraron dos veces el pan.'],['התוקף של היוגורט הזה פג אתמול.','hatókef shel hayógurt hazé pag etmól','Este yogur venció ayer.'],['אני {מעדיף|מעדיפה} החזר כספי ולא זיכוי.','aní {maadíf|maadifá} hejzér kaspí veló zikúy','Prefiero un reembolso y no una nota de crédito.'],['אפשר לדבר עם האחראי?','efshár ledabér im haajarái?','¿Puedo hablar con el encargado?']],
+tip:{t:'"Ustedes" en pasado termina en תם',x:'Sirve para hablarle a un negocio: "me cobraron", "se olvidaron".',ex:[['חייבתם אותי','jiyávtem otí','me cobraron ustedes'],['שכחתם משהו','shajájtem máshehu','se olvidaron algo']]},
+g:[['___ אותי פעמיים.','חייבתם',['חייבתי','לחייב'],'Me cobraron dos veces.','"Ustedes" en pasado: termina en תם.'],['אפשר לדבר ___ האחראי?','עם',['על','את'],'¿Puedo hablar con el encargado?','"Con" es עם.']],
+e:[['אני רוצה להחזיר היוגורט.','אני רוצה להחזיר את היוגורט.','Falta את antes de היוגורט.']],
+d:[[['שלום, יש בעיה?','shalom, yesh beayá?','Hola, ¿hay algún problema?'],'Decí que te cobraron dos veces el pan.',0,['חייבתי אתכם פעמיים על הלחם.','Eso es "yo les cobré a ustedes".'],['חייבתם אותי פעם אחת על הלחם.','פעם אחת es una vez. "Dos veces" es פעמיים.']],
+[['סליחה, זאת טעות שלי. יש עוד משהו?','slijá, zot taút shelí. yesh od máshehu?','Perdón, fue un error mío. ¿Algo más?'],'Contá que el yogur venció ayer.',1,['התוקף של היוגורט הזה פג מחר.','מחר es "mañana". "Ayer" es אתמול.'],['התוקף של היוגורט הזאת פג אתמול.','יוגורט es masculino: הזה.']],
+[['אני יכולה לתת {לך|לך} זיכוי.','aní yejolá latét {lejá|laj} zikúy','Te puedo dar una nota de crédito.'],'Decí que preferís un reembolso.',2,['אני {מעדיף|מעדיפה} זיכוי ולא החזר כספי.','Está al revés: pediste la nota de crédito.'],['אני להעדיף החזר כספי ולא זיכוי.','להעדיף es el infinitivo. En presente: מעדיף o מעדיפה.']],
+[['אני לא יכולה לאשר את זה לבד.','aní lo yejolá leashér et ze levád','No puedo aprobar eso sola.'],'Pedí hablar con el encargado.',3,['אפשר מדבר עם האחראי?','Después de אפשר va el infinitivo: לדבר.'],['אפשר לדבר על האחראי?','על es "sobre". "Con" es עם.']]],
+end:['כן, אני קוראת לו עכשיו.','ken, aní korét lo ajsháv','Sí, ahora lo llamo.']},
+
+{id:'he-calle-2',n:2,l:'he',t:'Preguntar en la calle',go:'Te perdiste y la calle está cortada: buscá otro camino',who:'Una persona en la calle',
+w:[['ללכת לאיבוד','laléjet leibúd','perderse'],['חסום','jasúm','cortado, bloqueado'],['כיכר','kikár','plaza, rotonda'],['גשר','guésher','puente'],['מעבר חצייה','maavár jatzayá','senda peatonal'],['כיוון','kivún','dirección, sentido']],
+p:[['הלכתי לאיבוד, אני {מחפש|מחפשת} את הכיכר.','halájti leibúd, aní {mejapés|mejapéset} et hakikár','Me perdí, estoy buscando la plaza.'],['הרחוב חסום, יש דרך אחרת?','harejóv jasúm, yesh dérej ajéret?','La calle está cortada, ¿hay otro camino?'],['כמה זמן זה לוקח ברגל?','káma zman ze lokéaj baréguel?','¿Cuánto se tarda a pie?'],['אז קודם הגשר ואחר כך שמאלה, נכון?','az kódem haguésher veajár kaj smóla, najón?','Entonces primero el puente y después a la izquierda, ¿no?']],
+tip:{t:'Repetí para confirmar',x:'קודם es "primero", אחר כך es "después" y נכון? al final es "¿no?".',ex:[['קודם ישר, אחר כך ימינה','kódem yashár, ajár kaj yamína','primero derecho, después a la derecha'],['זה פה, נכון?','ze po, najón?','es acá, ¿no?']]},
+g:[['יש דרך ___?','אחרת',['אחר','אחרים'],'¿Hay otro camino?','Acá דרך va en femenino: אחרת.'],['כמה זמן זה ___ ברגל?','לוקח',['עולה','לקחת'],'¿Cuánto se tarda a pie?','Tardar es זה לוקח. עולה es "cuesta".']],
+e:[['אני {מחפש|מחפשת} הכיכר.','אני {מחפש|מחפשת} את הכיכר.','Falta את antes de הכיכר.']],
+d:[[['הכול בסדר?','hakól beséder?','¿Todo bien?'],'Decí que te perdiste y que buscás la plaza.',0,['הלכתי לאיבוד, אני {מחפש|מחפשת} הכיכר.','Falta את antes de הכיכר.'],['הלכתי לאיבוד, אבל מצאתי את הכיכר.','Eso dice que ya la encontraste.']],
+[['{תמשיך|תמשיכי} ברחוב הזה עד הסוף.','{tamshíj|tamshíji} barejóv hazé ad hasóf','Seguí por esta calle hasta el final.'],'Decí que está cortada y preguntá si hay otro camino.',1,['הרחוב חסומה, יש דרך אחרת?','רחוב es masculino: חסום.'],['הרחוב חסום, יש תחנה אחרת?','תחנה es parada. "Camino" es דרך.']],
+[['כן, דרך הגשר.','ken, dérej haguésher','Sí, por el puente.'],'Preguntá cuánto se tarda a pie.',2,['כמה זה עולה ברגל?','עולה es "cuesta". Tardar es לוקח.'],['כמה זמן אני {לוקח|לוקחת} ברגל?','El sujeto es "esto": זה לוקח.']],
+[['בערך עשר דקות. אחרי הגשר לפנות שמאלה.','beérej éser dakót. ajaréi haguésher lifnót smóla','Unos diez minutos. Después del puente, doblar a la izquierda.'],'Repetí el camino para confirmar.',3,['אז קודם שמאלה ואחר כך הגשר, נכון?','Está al revés: primero el puente.'],['אז קודם הגשר ואחר כך ימינה, נכון?','ימינה es a la derecha. "A la izquierda" es שמאלה.']]],
+end:['בדיוק. בהצלחה!','bediyúk. behatzlajá!','Exacto. ¡Suerte!']},
+
+{id:'he-colectivo-2',n:2,l:'he',t:'Colectivo',go:'Respondele al inspector y volvé a tu parada',who:'Inspector',
+w:[['פקח','pakáj','inspector'],['קנס','knas','multa'],['לתקף','letakéf','validar'],['אפליקציה','aplikátzya','aplicación'],['סוללה','solelá','batería'],['לפספס','lefasfés','perderse algo, pasarse']],
+p:[['תיקפתי באפליקציה לפני עשר דקות.','tikáfti baaplikátzya lifnéi éser dakót','Validé en la aplicación hace diez minutos.'],['הטלפון שלי נכבה, אין לי סוללה.','hatélefon shelí nijbá, ein li solelá','Se me apagó el teléfono, no tengo batería.'],['אפשר לערער על הקנס?','efshár learér al haknás?','¿Se puede apelar la multa?'],['פספסתי את התחנה שלי, איך חוזרים?','pisfásti et hatajaná shelí, ej jozrím?','Me pasé de mi parada, ¿cómo se vuelve?']],
+tip:{t:'"Hace" un tiempo es לפני',x:'Va adelante del tiempo. También significa "antes de".',ex:[['לפני שעה','lifnéi shaá','hace una hora'],['לפני יומיים','lifnéi yomáyim','hace dos días']]},
+g:[['תיקפתי ___ עשר דקות.','לפני',['אחרי','מאז'],'Validé hace diez minutos.','"Hace" diez minutos es לפני.'],['___ את התחנה שלי.','פספסתי',['לפספס','{מפספס|מפספסת}'],'Me pasé de mi parada.','"Yo" en pasado termina en תי.']],
+e:[['תיקפתי עשר דקות לפני.','תיקפתי לפני עשר דקות.','Para "hace", לפני va adelante.']],
+d:[[['ביקורת כרטיסים, בבקשה.','bikóret kartisím, bevakashá','Control de boletos, por favor.'],'Decí que validaste en la aplicación hace diez minutos.',0,['תיקפתי באפליקציה אחרי עשר דקות.','אחרי es "después de". "Hace" es לפני.'],['אתקף באפליקציה בעוד עשר דקות.','Eso es "voy a validar en diez minutos".']],
+[['אפשר לראות בטלפון?','efshár lir\'ót batélefon?','¿Lo puedo ver en el teléfono?'],'Decí que se te apagó y no tenés batería.',1,['הטלפון שלי נכבה, אני לא סוללה.','"No tengo" es אין לי.'],['הטלפון שלי חדש, יש לי סוללה.','Eso es "mi teléfono es nuevo, tengo batería".']],
+[['אם אין הוכחה, יש קנס.','im ein hojajá, yesh knas','Si no hay prueba, hay multa.'],'Preguntá si se puede apelar la multa.',2,['אפשר מערער על הקנס?','Después de אפשר va el infinitivo: לערער.'],['אפשר לשלם את הקנס?','לשלם es pagar. "Apelar" es לערער.']],
+[['כן, באתר. לאן {אתה נוסע|את נוסעת}?','ken, baátar. leán {atá noséa|at nosáat}?','Sí, en el sitio web. ¿A dónde vas?'],'Contá que te pasaste de parada y preguntá cómo se vuelve.',3,['פספסתי התחנה שלי, איך חוזרים?','Falta את antes de התחנה.'],['פספסתי את התחנה שלי, מתי חוזרים?','מתי es "cuándo". "Cómo" es איך.']]],
+end:['לרדת כאן ולקחת את אותו קו בצד השני.','larédet kan velakájat et otó kav batzád hashení','Bajá acá y tomá la misma línea del otro lado.']},
+
+{id:'he-cafe-2',n:2,l:'he',t:'Café y restaurante',go:'Avisá una alergia y reclamá un pedido equivocado',who:'Mozo',
+w:[['אלרגיה','alérgya','alergia'],['אגוזים','egozím','nueces'],['קר','kar','frío'],['לחמם','lejamém','calentar'],['רוטב','rótev','salsa'],['שירות','sherút','servicio']],
+p:[['יש לי אלרגיה לאגוזים.','yesh li alérgya leegozím','Tengo alergia a las nueces.'],['זה לא מה שהזמנתי.','ze lo ma shehizmánti','Esto no es lo que pedí.'],['המרק קר, אפשר לחמם אותו?','hamarák kar, efshár lejamém otó?','La sopa está fría, ¿se puede calentar?'],['השירות כלול בחשבון?','hasherút kalúl bajeshbón?','¿El servicio está incluido en la cuenta?']],
+tip:{t:'"Que" es ש, pegada',x:'Une dos ideas y se escribe junto a la palabra siguiente.',ex:[['מה שהזמנתי','ma shehizmánti','lo que pedí'],['האוכל שאני {אוהב|אוהבת}','haójel sheaní {ohév|ohévet}','la comida que me gusta']]},
+g:[['זה לא מה ___.','שהזמנתי',['הזמנתי','להזמין'],'Esto no es lo que pedí.','"Lo que" es מה ש.'],['המרק קר, אפשר לחמם ___?','אותו',['אותה','אותי'],'La sopa está fría, ¿se puede calentar?','מרק es masculino: אותו.']],
+e:[['אני אלרגיה לאגוזים.','יש לי אלרגיה לאגוזים.','"Tengo" es יש לי.']],
+d:[[['יש משהו שחשוב לדעת לפני ההזמנה?','yesh máshehu shejashúv ladáat lifnéi hahazmaná?','¿Hay algo importante que saber antes del pedido?'],'Decí que tenés alergia a las nueces.',0,['אני אלרגיה לאגוזים.','"Tengo" es יש לי.'],['אין לי אלרגיה לאגוזים.','אין לי es "no tengo".']],
+[['תודה. הנה הפסטה ברוטב שמנת.','todá. hiné hapásta berótev shaménet','Gracias. Acá está la pasta con salsa de crema.'],'Decí que no es lo que pediste.',1,['זה לא מה הזמנתי.','Falta "que": מה שהזמנתי.'],['זה בדיוק מה שהזמנתי.','בדיוק es "exactamente": dijiste que sí.']],
+[['סליחה! הנה המרק {שלך|שלך}.','slijá! hiné hamarák {sheljá|shelaj}','¡Perdón! Acá está tu sopa.'],'Decí que está fría y preguntá si se puede calentar.',2,['המרק קרה, אפשר לחמם אותה?','מרק es masculino: קר y אותו.'],['המרק חם, אפשר לקרר אותו?','Eso es "está caliente, ¿se puede enfriar?".']],
+[['בטח. הנה גם החשבון.','bétaj. hiné gam hajeshbón','Claro. Acá está también la cuenta.'],'Preguntá si el servicio está incluido.',3,['השירות כלולה בחשבון?','שירות es masculino: כלול.'],['הרוטב כלול בחשבון?','רוטב es salsa. "Servicio" es שירות.']]],
+end:['לא, השירות לא כלול.','lo, hasherút lo kalúl','No, el servicio no está incluido.']},
+
+{id:'en-daily-2',n:2,l:'en',t:'Daily meeting',go:'Avisá un atraso y renegociá la fecha',who:'Team lead',
+w:[['delay','','demora'],['priority','','prioridad'],['scope','','alcance del proyecto'],['to postpone','','posponer'],['workload','','carga de trabajo'],['on time','','a tiempo']],
+p:[["I'm running behind schedule.",'','Vengo atrasado/a.'],['It took longer than I expected.','','Llevó más tiempo de lo que esperaba.'],['Could we move the deadline to Thursday?','','¿Podríamos pasar la fecha límite al jueves?'],['If I skip the report, I can finish on time.','','Si me salteo el informe, puedo terminar a tiempo.']],
+tip:{t:'If + presente',x:'Para algo posible, después de if va presente. Will o can van en la otra parte.',ex:[["If they answer today, I'll finish tomorrow.",'','Si contestan hoy, termino mañana.'],["If it fails, we'll try again.",'','Si falla, probamos de nuevo.']]},
+g:[["If they ___ today, I'll finish tomorrow.",'answer',['will answer','answering'],'Si contestan hoy, termino mañana.','Después de if va presente.'],['It took longer ___ I expected.','than',['that','then'],'Llevó más de lo que esperaba.','El comparativo va con than.']],
+e:[["If I will have time, I'll do it.","If I have time, I'll do it.",'Después de if no va will.']],
+d:[[["How's the dashboard going?",'','¿Cómo va el tablero?'],'Decí, con sinceridad, que venís atrasado/a.',["To be honest, I'm running behind schedule.",'','Para ser sincero/a, vengo atrasado/a.'],['To be honest, I running behind schedule.',"Falta el verbo be: I'm running."],["To be honest, I'm ahead of schedule.",'Ahead es "adelantado".']],
+[['What happened?','','¿Qué pasó?'],'Decí que llevó más tiempo de lo que esperabas.',1,['It took longer that I expected.','El comparativo va con than.'],['It took more long than I expected.','El comparativo de long es longer.']],
+[['I see. When can you deliver it?','','Entiendo. ¿Cuándo lo podés entregar?'],'Preguntá si pueden pasar la fecha límite al jueves.',2,['Could we to move the deadline to Thursday?','Después de could no va to.'],['Could we move the headline to Thursday?','Headline es "titular". "Fecha límite" es deadline.']],
+[["That's tight. Can you do it any faster?",'','Es muy justo. ¿Lo podés hacer más rápido?'],'Decí que si te salteás el informe, podés terminar a tiempo.',3,['If I will skip the report, I can finish on time.','Después de if no va will.'],['If I skip the report, I can finish at the time.','"A tiempo" es on time.']]],
+end:['Okay, skip the report for now.','','Bien, salteá el informe por ahora.']},
+
+{id:'en-entrevista-2',n:2,l:'en',t:'Entrevista: Product Analyst',go:'Respondé las preguntas difíciles',who:'Hiring manager',
+w:[['weakness','','punto débil'],['salary expectations','','pretensión salarial'],['to handle','','manejar, resolver'],['feedback','','devolución, comentarios'],['growth','','crecimiento'],['to disagree','','no estar de acuerdo']],
+p:[['I used to say yes to everything.','','Antes decía que sí a todo.'],['Now I set priorities with my manager.','','Ahora defino prioridades con mi jefe.'],['I would talk to the person first.','','Primero hablaría con la persona.'],['What does success look like in this role?','','¿Cómo se mide el éxito en este puesto?']],
+tip:{t:'Used to',x:'Cuenta algo que hacías antes y ya no. Después va el verbo sin cambios.',ex:[['I used to work in support.','','Antes trabajaba en soporte.'],['She used to be my manager.','','Antes era mi jefa.']]},
+g:[['I ___ to work nights.','used',['use','was'],'Antes trabajaba de noche.','Lo que hacías antes: used to.'],['If I disagreed, I ___ explain why.','would',['will','am'],'Si no estuviera de acuerdo, explicaría por qué.','Situación imaginaria: if + pasado, would.']],
+e:[['I would to talk to them first.','I would talk to them first.','Después de would no va to.']],
+d:[[["What's your biggest weakness?",'','¿Cuál es tu mayor punto débil?'],'Contá que antes decías que sí a todo.',0,['I use to say yes to everything.','En pasado es used to.'],['I used to saying yes to everything.','Después de used to va el verbo sin -ing: say.']],
+[['And how do you deal with that now?','','¿Y cómo lo manejás ahora?'],'Decí que ahora definís prioridades con tu jefe.',1,['Now I setting priorities with my manager.','Falta el verbo en presente: I set.'],['Now I set properties with my manager.','Properties son "propiedades". "Prioridades" es priorities.']],
+[['What would you do if a colleague disagreed with you?','','¿Qué harías si un colega no estuviera de acuerdo con vos?'],'Decí que primero hablarías con la persona.',2,['I would to talk to the person first.','Después de would no va to.'],['I would talk to the person at last.','At last es "por fin". "Primero" es first.']],
+[['Good. Do you have any questions for us?','','Bien. ¿Tenés preguntas para nosotros?'],'Decí que sí y preguntá cómo se mide el éxito en el puesto.',['Yes. What does success look like in this role?','','Sí. ¿Cómo se mide el éxito en este puesto?'],['Yes. What success looks like in this role?','En la pregunta va does: what does success look like.'],['Yes. How does success look like in this role?','Con look like va what, no how.']]],
+end:['Great question. Let me explain.','','Muy buena pregunta. Te explico.']},
+
+{id:'en-bug-2',n:2,l:'en',t:'Reportar un bug',go:'Defendé la urgencia y proponé una salida',who:'Software engineer',
+w:[['severity','','gravedad'],['to roll back','','volver a la versión anterior'],['release','','versión publicada'],['root cause','','causa raíz'],['log','','registro del sistema'],['so far','','hasta ahora']],
+p:[['It started right after the last release.','','Empezó justo después de la última versión.'],['About two hundred users have reported it.','','Unos doscientos usuarios lo reportaron.'],['Should we roll back the release?','','¿Deberíamos volver a la versión anterior?'],['Let me know if you need the logs.','','Avisame si necesitás los registros.']],
+tip:{t:'Have reported o reported',x:'Sin fecha y todavía vigente: have + participio. Con fecha: pasado simple.',ex:[['Two users have reported it.','','Dos usuarios lo reportaron (hasta ahora).'],['Two users reported it yesterday.','','Dos usuarios lo reportaron ayer.']]},
+g:[['Ten users ___ reported it so far.','have',['has','are'],'Diez usuarios lo reportaron hasta ahora.','Users es plural: have.'],['Let me ___ if you need anything.','know',['to know','knowing'],'Avisame si necesitás algo.','Después de let me va el verbo sin to.']],
+e:[['Can you explain me the problem?','Can you explain the problem to me?','Explain lleva primero la cosa y después to + persona.']],
+d:[[['When did the problem start?','','¿Cuándo empezó el problema?'],'Decí que justo después de la última versión.',0,['It start right after the last release.','Es pasado: started.'],['It started right before the last release.','Before es "antes".']],
+[['How many users are affected?','','¿A cuántos usuarios afecta?'],'Decí que unos doscientos lo reportaron.',1,['About two hundred users has reported it.','Users es plural: have.'],['About two hundreds users have reported it.','Con un número, hundred va sin -s.']],
+[["That's serious. What do you suggest?",'','Es grave. ¿Qué sugerís?'],'Preguntá si deberían volver a la versión anterior.',2,['Should we to roll back the release?','Después de should no va to.'],['Should we repeat the release?','Repeat es "repetir". "Volver atrás" es roll back.']],
+[["Yes, let's do that. I'll look for the root cause.",'','Sí, hagamos eso. Busco la causa raíz.'],'Pedile que te avise si necesita los registros.',3,['Let me to know if you need the logs.','Después de let me va el verbo sin to.'],['Let me know if you will need the logs.','Después de if va presente: need.']]],
+end:['Thanks, please send them over.','','Gracias, mandámelos.']},
+
+{id:'en-colegas-2',n:2,l:'en',t:'Charla con colegas',go:'Rechazá una invitación con amabilidad y proponé otra',who:'Una colega',
+w:[['to make it','','poder ir'],['to take a rain check','','dejarlo para otra vez'],['to join','','sumarse'],['instead','','en cambio, en su lugar'],['to bring','','traer, llevar'],['shame','','lástima']],
+p:[["I'd love to, but I can't make it on Friday.",'','Me encantaría, pero el viernes no puedo.'],['Can I take a rain check?','','¿Lo dejamos para otra vez?'],['What if we meet on Sunday instead?','','¿Y si nos vemos el domingo?'],['Do you want me to bring anything?','','¿Querés que lleve algo?']],
+tip:{t:'Want + persona + to',x:'"Querés que yo..." no lleva that: se dice want me to.',ex:[['Do you want me to help?','','¿Querés que ayude?'],['She wants us to come.','','Quiere que vayamos.']]},
+g:[['Do you want me ___ something?','to bring',['bring','bringing'],'¿Querés que lleve algo?','Es want + persona + to.'],["I'd love ___ join you.",'to',['for','at'],'Me encantaría sumarme.',"Después de I'd love va to + verbo."]],
+e:[['Do you want that I help you?','Do you want me to help you?','Es want + persona + to, sin that.']],
+d:[[["We're having dinner at my place on Friday. Are you coming?",'','Hacemos una cena en casa el viernes. ¿Venís?'],'Decí que te encantaría, pero el viernes no podés.',0,["I'd love, but I can't make it on Friday.","Falta to: I'd love to."],["I'd love to, and I can make it on Friday.",'Eso dice que sí podés.']],
+[["Oh, that's a shame!",'','¡Uy, qué lástima!'],'Preguntá si lo dejan para otra vez.',1,['Can I to take a rain check?','Después de can no va to.'],['Can I take a raincoat?','Raincoat es "impermeable".']],
+[['Of course. When are you free?','','Claro. ¿Cuándo podés?'],'Proponé verse el domingo.',2,['What if we will meet on Sunday instead?','Después de if no va will.'],['What if we met last Sunday instead?','Last Sunday es "el domingo pasado".']],
+[["Sunday works. Let's say seven.",'','El domingo va bien. Digamos a las siete.'],'Preguntá si quiere que lleves algo.',3,['Do you want that I bring anything?','Es want + persona + to: want me to bring.'],['Do you want to bring me anything?','Eso le pregunta si te quiere traer algo a vos.']]],
+end:['Just yourself. See you Sunday!','','Con que vengas alcanza. ¡Nos vemos el domingo!']},
+
+{id:'en-datos-2',n:2,l:'en',t:'Presentar datos',go:'Defendé tus conclusiones ante preguntas difíciles',who:'Directora',
+w:[['assumption','','supuesto'],['outlier','','valor atípico'],['reliable','','confiable'],['to rule out','','descartar'],['evidence','','pruebas, evidencia'],['enough','','suficiente']],
+p:[['The sample is small, but the pattern is consistent.','','La muestra es chica, pero el patrón es constante.'],["They happened together, but that doesn't mean one caused the other.",'','Pasaron juntas, pero eso no quiere decir que una causó la otra.'],['We removed the outliers before the analysis.','','Sacamos los valores atípicos antes del análisis.'],["I'd rather wait for more evidence.",'','Preferiría esperar más pruebas.']],
+tip:{t:"I'd rather",x:'Dice lo que preferís. Después va el verbo sin to.',ex:[["I'd rather wait.",'','Preferiría esperar.'],["I'd rather not guess.",'','Preferiría no adivinar.']]},
+g:[["I'd rather ___ for more data.",'wait',['to wait','waiting'],'Preferiría esperar más datos.',"Después de I'd rather va el verbo sin to."],['That ___ mean it works.',"doesn't",["don't","isn't"],'Eso no quiere decir que funcione.',"Con that, el negativo es doesn't."]],
+e:[['The evidences are clear.','The evidence is clear.','Evidence no tiene plural: va en singular.']],
+d:[[["I'm not sure I trust these numbers. Is the sample big enough?",'','No sé si confío en estos números. ¿La muestra alcanza?'],'Admití que es chica, pero que el patrón es constante.',0,['The sample is few, but the pattern is consistent.','Few es para cantidades. El tamaño es small.'],['The sample is simple, but the pattern is consistent.','Simple es "sencilla". "Chica" es small.']],
+[['So the new design caused the drop?','','¿Entonces el diseño nuevo causó la caída?'],'Decí que pasaron juntas, pero que eso no prueba la causa.',1,["They happened together, but that don't mean one caused the other.","Con that va doesn't."],['They happened together, so that means one caused the other.','Eso afirma la causa.']],
+[['What about those strange values in March?','','¿Y esos valores raros de marzo?'],'Decí que sacaron los atípicos antes del análisis.',2,['We removed the outliers before to analyze.','Después de before va un sustantivo o -ing.'],['We added the outliers before the analysis.','Added es "agregamos".']],
+[['Should we launch it next week, then?','','¿Lo lanzamos la semana que viene, entonces?'],'Decí que preferirías esperar más pruebas.',3,["I'd rather to wait for more evidence.","Después de I'd rather no va to."],["I'd rather wait for more evidences.",'Evidence no tiene plural.']]],
+end:["Fair enough. Let's review it in two weeks.",'','Es razonable. Lo revisamos en dos semanas.']}
+);
+for(const s of LESSONS)for(const t of s.d)if(typeof t[2]==='number')t[2]=s.p[t[2]];
+
+
+/* ---------- utilidades ---------- */
+const V=document.getElementById('v');
+const el=(tag,cls,txt,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;e.append(...kids.filter(k=>k!=null&&k!==false));return e};
+const btn=(cls,txt,fn)=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const dstr=d=>d.toLocaleDateString('en-CA');
+const day=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+(n||0));return dstr(d)};
+let toastT;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},7000)}
+const plain=s=>s.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4-\u05C7]/g,'');
+const norm=s=>plain(s).toLowerCase().replace(/['’`´׳"״]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const sim=(a,b)=>{a=norm(a);b=norm(b);return 1-lev(a,b)/Math.max(a.length,b.length,1)};
+
+/* ---------- datos (solo en este dispositivo; no toca la app actual) ---------- */
+const KEY='lashon-prototipo-1';
+const BASE={lang:'he',gen:'m',tr:true,auto:true,les:{},rep:{},own:{},days:{},ph:{},err:{},fav:{},rec:{},tod:{},run:null,talk:null,epoch:0,u:0};for(const k in BASE)if(BASE[k]&&typeof BASE[k]==='object')Object.freeze(BASE[k]);
+const fresh=()=>JSON.parse(JSON.stringify(BASE));
+let D=fresh();try{D={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let noSave=false;
+function store(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){if(!noSave){noSave=true;toast('Este navegador no deja guardar tu progreso.')}}}
+function save(){D.u=Date.now();store();cloudSoon()}
+
+/* ---------- copia en tu cuenta: une lo de la compu y lo del celular ---------- */
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const shared=()=>{const {run,talk,keep,...r}=D;return canon(r)};
+function merge(a,b){const mine={run:a.run||null,talk:a.talk||null,keep:a.keep||null};
+ if((a.epoch||0)>(b.epoch||0))return a;if((a.epoch||0)<(b.epoch||0))return{...fresh(),...b,run:null,talk:null,keep:null};
+ const [o,n]=(a.u||0)>=(b.u||0)?[b,a]:[a,b],r={...fresh(),...o,...n,...mine};
+ for(const k of['rep','own','fav','err']){r[k]={...o[k]};for(const i in n[k]||{})if(!r[k][i]||(n[k][i].u||0)>=(r[k][i].u||0))r[k][i]=n[k][i]}
+ for(const k of['days','rec']){r[k]={...o[k]};for(const i in n[k]||{})r[k][i]=Math.max(r[k][i]||0,n[k][i])}
+ r.ph={...o.ph,...n.ph};r.les={...o.les};
+ for(const i in n.les||{}){const x=r.les[i],y=n.les[i];r.les[i]=x?{...x,...y,s:y.s.map((v,j)=>v||x.s[j]?1:0),best:Math.max(x.best||0,y.best||0),m:x.m||y.m?1:0,day:[x.day,y.day].filter(Boolean).sort()[0]||''}:y}
+ r.tod=o.tod&&n.tod&&o.tod.d===n.tod.d?{...o.tod,...n.tod}:n.tod||{};return r}
+let ref=null,cst='local',cT=0,ready=false,busy=false,again=false,last='';
+function cloudSoon(ms){if(!ref||!ready)return;if(cT&&ms==null)return;clearTimeout(cT);cT=setTimeout(push,ms==null?1500:ms)}
+async function push(){clearTimeout(cT);cT=0;if(!ref||!ready)return;if(busy){again=true;return}const j=shared();if(j===last)return;busy=true;
+ try{await ref.set({json:j});last=j;cst='ok'}catch(e){cst='error'}busy=false;if(again){again=false;cloudSoon()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+async function cloud(){const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;let id;try{id=await user.id()}catch(e){}if(!id)return;ref=db.doc('data/users/'+id+'/progreso');
+ ref.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;let r=null;try{r=s.exists?JSON.parse(s.data().json):null}catch(e){}
+  const before=shared();if(r){last=canon(r);D=merge(D,r);store()}ready=true;cst='ok';const now=shared();if(now!==last)cloudSoon(300);
+  if(view==='home'&&before!==now)home();else if(view==='progress')progress()},()=>{cst='error';if(view==='progress')progress()})}
+
+const G=s=>plain(s.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>D.gen==='f'?f:m));
+const tod=()=>{if(D.tod.d!==day())D.tod={d:day()};return D.tod};
+function mark(k){tod()[k]=1;save()}
+function xp(n){D.days[day()]=(D.days[day()]||0)+n;save()}
+function streak(){let n=0,i=D.days[day()]?0:-1;while(D.days[day(i)]){n++;i--}return n}
+/* cada tema tiene 3 niveles: id, id-2 e id-3; el 3 junta los dos anteriores sin ayudas */
+const topics=l=>LESSONS.filter(s=>s.l===l&&!s.n);
+const lvOf=id=>+(/-([23])$/.exec(id)||[0,1])[1],baseOf=id=>id.replace(/-[23]$/,''),levels=b=>[b,b+'-2',b+'-3'];
+const L=id=>{const s=LESSONS.find(x=>x.id===id);if(s||lvOf(id)!==3)return s;const a=LESSONS.find(x=>x.id===baseOf(id));return a&&{id,n:3,l:a.l,t:a.t,go:'Las dos charlas seguidas, sin opciones ni fonética',who:a.who}};
+const P=id=>D.les[id]||(D.les[id]={s:lvOf(id)===3?[1,0,0]:[0,0,0]});
+/* un ítem: w palabra, p frase, g completar, e error, d y a líneas de la charla, own palabra propia, err error tuyo */
+function item(id){const [a,b]=id.split(':');if(a==='own'){const o=D.own[id];return o&&!o.x?{id,k:'w',own:1,l:o.l,p:o.p,tr:o.tr||'',es:o.es}:null}
+ if(a==='err'){const e=D.err[id];return e&&!e.x?{id,k:'e',mine:1,l:e.l,bad:e.bad,p:e.good,why:e.why||'',es:e.es||''}:null}
+ const s=L(a);if(!s||!b)return null;const k=b[0],i=+b.slice(1);
+ if(k==='d'||k==='a'){const t=s.d&&s.d[i];if(!t)return null;const r=t[k==='d'?2:0];return{id,k:'p',l:s.l,p:G(r[0]),tr:G(r[1]),es:r[2]}}
+ const r=s[k]&&s[k][i];if(!r)return null;
+ if(k==='g')return{id,k,l:s.l,q:G(r[0]),a:G(r[1]),o:r[2].map(G),es:r[3],why:r[4],p:G(r[0]).replace('___',G(r[1]))};
+ if(k==='e')return{id,k,l:s.l,bad:G(r[0]),p:G(r[1]),why:r[2],es:''};
+ return{id,k,l:s.l,p:G(r[0]),tr:G(r[1]),es:r[2]}}
+const ids=(l,k)=>LESSONS.filter(s=>s.l===l).flatMap(s=>s[k].map((_,i)=>s.id+':'+k+i));
+const items=(l,k)=>ids(l,k).map(item);
+
+/* ---------- repaso espaciado ---------- */
+const IV=[0,1,2,4,8,16,32,60];
+function learn(id,due){if(!D.rep[id]||D.rep[id].x)D.rep[id]={b:0,d:day(due||0),n:0,u:Date.now()};save()}
+function grade(id,ok){const r=D.rep[id]||(D.rep[id]={b:0,n:0});if(ok)r.b=Math.min(r.b+1,IV.length-1);else{r.b=0;r.n++}r.d=day(Math.max(1,IV[r.b]));r.u=Date.now();save()}
+/* guarda lo que escribiste o elegiste mal, junto a la forma correcta */
+function addErr(x,bad,back){bad=(bad||'').trim();if(!bad||norm(bad)===norm(x.p))return;const id=x.mine?x.id:('err-'+x.l+norm(bad)+'|'+norm(x.p)).replace(/:/g,' ').replace('err-','err:').slice(0,160),o=D.err[id];
+ D.err[id]={l:x.l,bad:plain(bad),good:x.p,why:x.why||'',es:x.es||'',n:(o&&!o.x?o.n:0)+1,d:day(),u:Date.now()};if(back)learn(id,1);save()}
+const live=m=>Object.keys(m).filter(i=>!m[i].x);
+/* favoritas */
+const isFav=id=>!!(D.fav[id]&&!D.fav[id].x);
+function star(id,after){const b=btn('sm star','',()=>{D.fav[id]=isFav(id)?{x:1,u:Date.now()}:{u:Date.now()};save();draw();if(after)after()});const draw=()=>{const f=isFav(id);b.textContent=f?'★':'☆';b.setAttribute('aria-pressed',f);b.setAttribute('aria-label',f?'Quitar de favoritas':'Guardar en favoritas')};draw();return b}
+const favs=l=>live(D.fav).filter(i=>item(i)?.l===l);
+const due=l=>Object.keys(D.rep).filter(id=>{const x=item(id);return x&&x.l===l&&D.rep[id].d<=day()});
+
+/* ---------- voz del dispositivo; la de Claude solo si no hay otra ---------- */
+let cTts=null,cDict=null,sayN=0;
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const synth=window.speechSynthesis;
+const voice=l=>{if(!synth)return null;const v=synth.getVoices().filter(x=>(l==='he'?/^(he|iw)/i:/^en/i).test(x.lang));return v.find(x=>/natural|google/i.test(x.name))||v[0]||null};
+const canHear=l=>!!(voice(l)||cTts);
+if(synth)synth.onvoiceschanged=()=>{if(view==='home')home()};
+use('tts').then(t=>{cTts=t;if(t&&view==='home')home()});use('dictation').then(d=>{cDict=d;if(d){d.onFinal(({text})=>micCb&&micCb(text));d.onState(({state})=>{if(state==='idle')micEnd()})}});
+async function say(text,l,slow){const n=++sayN;text=plain(text);const v=voice(l);
+ if(v){synth.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=slow?.65:.95;u.onerror=e=>{if(n===sayN&&!/interrupted|canceled/.test(e.error))toast('No se pudo reproducir el audio. Tocá "Escuchar" otra vez.')};synth.speak(u);return}
+ if(cTts){try{await cTts.speak(text,{language:l,rate:slow?.75:1})}catch(e){if(n===sayN&&e&&e.code==='rate_limited')toast('La voz no está disponible ahora. Podés seguir sin audio.')}return}
+ toast(noVoice(l))}
+const phone=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const noVoice=l=>phone?`Este celular no tiene voz en ${l==='he'?'hebreo':'inglés'}. Se agrega gratis en los ajustes de voz del teléfono.`:`Este navegador no tiene voz en ${l==='he'?'hebreo':'inglés'}. Probá abrir Lashon en Microsoft Edge.`;
+function hush(){sayN++;if(synth)synth.cancel();if(cTts)cTts.stop()}
+const hearBtns=(p,l)=>canHear(l)?[btn('sm','Escuchar',()=>say(p,l)),btn('sm','Lento',()=>say(p,l,1))]:[];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOff=false,rec=null,micCb=null,micEndCb=null;
+const canMic=()=>!!((SR&&!srOff)||cDict);
+function micEnd(){const f=micEndCb;micEndCb=null;micCb=null;rec=null;if(f)f()}
+function mic(l,cb,end){if(micEndCb){if(rec)rec.stop();else if(cDict)cDict.stop().catch(()=>{});return}hush();micCb=cb;micEndCb=end;
+ if(SR&&!srOff){rec=new SR();rec.lang=l==='he'?'he-IL':'en-US';rec.interimResults=false;rec.onresult=e=>{if(micCb)micCb(e.results[0][0].transcript)};
+  rec.onerror=e=>{if(/not-allowed|service-not-allowed|language/.test(e.error)){srOff=true;toast(cDict?'Tocá "Hablar" otra vez para usar el dictado.':'El micrófono no está disponible acá. Podés escribir la respuesta.')}else if(e.error==='no-speech')toast('No te escuché. Probá otra vez.');else if(e.error!=='aborted')toast('El micrófono falló. Podés escribir la respuesta.')};
+  rec.onend=micEnd;try{rec.start()}catch(e){srOff=true;micEnd()}return}
+ if(cDict)cDict.start().catch(()=>{cDict=null;toast('El micrófono no está disponible acá. Podés escribir la respuesta.');micEnd()});else micEnd()}
+function micBtn(l,cb){const b=btn('mic','Hablar',()=>{b.classList.add('on');b.textContent='Escuchando… tocá para parar';mic(l,cb,()=>{b.classList.remove('on');b.textContent='Hablar'})});return b}
+
+/* ---------- texto en hebreo o inglés ---------- */
+const vis=p=>plain(p);
+function T(p,l,cls){const e=el('div','f '+(cls||'')+(l==='he'?' he':''),vis(p,l));e.lang=l;return e}
+const TR=x=>x.tr&&D.tr&&x.l==='he'?el('div','tr',x.tr):null;
+
+/* ---------- Shoko ---------- */
+const DOG=(party)=>`<svg class="dog" viewBox="0 0 120 120" aria-hidden="true">${party?'<g fill="#ffd166"><circle cx="14" cy="22" r="3"/><circle cx="104" cy="16" r="3"/><rect x="96" y="40" width="6" height="6" rx="1"/></g><g fill="#7cc6ef"><circle cx="22" cy="58" r="2.5"/><rect x="18" y="34" width="5" height="5" rx="1"/></g>':''}<path class="wag" d="M86 92c10-2 16-10 18-20" stroke="#b77436" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="94" rx="27" ry="22" fill="#c98a4b"/><ellipse cx="60" cy="99" rx="15" ry="15" fill="#f6e2c6"/><ellipse cx="44" cy="113" rx="9" ry="5" fill="#f6e2c6"/><ellipse cx="76" cy="113" rx="9" ry="5" fill="#f6e2c6"/><ellipse cx="30" cy="50" rx="10" ry="19" fill="#7d4d24" transform="rotate(18 30 50)"/><ellipse cx="90" cy="50" rx="10" ry="19" fill="#7d4d24" transform="rotate(-18 90 50)"/><circle cx="60" cy="48" r="28" fill="#c98a4b"/><path d="M54 22c3 8 9 8 12 0" fill="#f6e2c6"/><ellipse cx="60" cy="62" rx="17" ry="13" fill="#f6e2c6"/><circle cx="49" cy="46" r="4" fill="#1b1b1b"/><circle cx="71" cy="46" r="4" fill="#1b1b1b"/><circle cx="50.3" cy="44.6" r="1.3" fill="#fff"/><circle cx="72.3" cy="44.6" r="1.3" fill="#fff"/><ellipse cx="60" cy="56" rx="5.5" ry="4" fill="#1b1b1b"/><path d="M53 63q7 6 14 0" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M57 65q3 9 6 0z" fill="#ef6f7f"/><path d="M38 74q22 10 44 0" stroke="#ff9f43" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="81" r="5" fill="#ffd166" stroke="#e07b1a" stroke-width="1.5"/></svg>`;
+const dog=party=>{const d=el('div','dogw');d.innerHTML=DOG(party);return d};
+
+/* ---------- pantallas ---------- */
+let view='home';
+function screen(name,...kids){hush();if(rec)rec.abort();view=name;V.replaceChildren(...kids);scrollTo(0,0)}
+const page=(...k)=>el('main','wrap page',null,...k);
+const back=(fn,t)=>btn('sm',t||'← Inicio',fn||home);
+const lvDone=id=>P(id).s.every(Boolean),nDone=b=>levels(b).filter(i=>D.les[i]&&lvDone(i)).length;
+const nextL=l=>{for(const v of[0,1,2])for(const s of topics(l)){const id=levels(s.id)[v];if(!D.les[id]||!lvDone(id))return id}return null};
+const STEP=['Preparate','Paso a paso','Charla guiada'],LV=['Conocer','Complicado','Sin ayuda'];
+const nm=id=>`${L(id).t}, nivel ${lvOf(id)}`;
+const total=()=>Object.values(D.days).reduce((a,b)=>a+b,0);
+
+function home(){const l=D.lang,nx=nextL(l),nd=due(l).length,t=tod(),st=streak();
+ const seg=el('div','seg');for(const [k,x] of [['he','Hebreo · עברית'],['en','Inglés · English']]){const b=btn('',x,()=>{D.lang=k;save();home()});b.setAttribute('aria-pressed',k===l);seg.append(b)}
+ const stat=(a,b)=>{const s=el('span','stat');s.append(el('b',null,a),b);return s};
+ const bub=el('div','bubble');bub.append(l==='he'?'¡Shalom! ':'Hi there! ');const goal=t.les&&(t.rev||!nd)&&t.game;
+ bub.append(goal?'¡Meta cumplida! Mañana seguimos.':t.les?'¡Bien! Ahora un repaso o un juego corto.':'Hoy te propongo ',!t.les&&el('b',null,(nx?nm(nx):'una charla sorpresa')+'.')||'');
+ const head=el('header','top',null,el('div','wrap',null,el('div',null,null,el('div','brand',null,el('h1',null,'Lashon'),'לשון'),el('p',null,'Hebreo para la vida, inglés para el trabajo.'),seg,el('div','stats',null,stat(st,st===1?'día':'días'),stat(total(),'puntos'),stat(nd,'para repasar'))),el('div','guide',null,bub,dog(goal))));
+ const task=(i,ok,a,b,c,fn,dis)=>{const x=btn(ok?'sm':'big',c,fn);x.disabled=!!dis;return el('div','task'+(ok?' done':''),null,el('span','ck',ok?'✓':i),el('div',null,null,el('b',null,a),el('span',null,b)),x)};
+ const goalB=el('div','box',null,task(1,t.les,'Una lección',nx?`${nm(nx)}: ${STEP[P(nx).s.findIndex(x=>!x)].toLowerCase()}`:'Terminaste todos los niveles: ahora, charla sorpresa',t.les?'Otra más':'Empezar',()=>nx?lesson(nx):surprise()),
+  task(2,t.rev,'Repaso',nd?`${nd} para repasar hoy: palabras, frases y errores`:Object.keys(D.rep).some(i=>item(i)?.l===l)?'Nada pendiente por hoy':'Se llena solo con tus lecciones','Repasar',review,!nd),task(3,t.game,'Un juego corto','8 rondas, un par de minutos','Jugar',games));
+ goalB.style.marginTop=0;
+ const q=(c,a,b,fn)=>{const x=btn('',null,fn);x.style.setProperty('--c',c);x.append(el('b',null,a),el('span',null,b));return x};
+ const M=el('main','wrap'),rec=D.rec['reto-'+l]||0;
+ if(!canHear(l))M.append(el('div','box warn',null,el('b',null,`Falta la voz en ${l==='he'?'hebreo':'inglés'}`),el('p','note',noVoice(l)+' Todo lo demás funciona igual, sin audio.')));
+ M.append(el('h2',null,'Tu meta de hoy'),goalB,el('h2',null,'Sin límite'),
+  el('div','quick two',null,q('var(--b)','Desafío sin fin',rec?`Tu récord: ${rec}. Se pone más difícil a medida que acertás`:'3 vidas. Se pone más difícil a medida que acertás',()=>game('reto')),q('var(--i)','Charla sorpresa','5 situaciones al azar de temas distintos',surprise)),
+  el('h2',null,'Lo tuyo'),
+  el('div','links',null,btn('alt','Mis errores',errors),btn('alt','Favoritas',favorites),btn('alt','Mis palabras',words),btn('alt','Agregar palabra',addWord),btn('alt','Progreso',progress),btn('alt','Ajustes',settings)),
+  el('h2',null,'Temas'),el('p','note','Cada tema tiene 3 niveles, cada vez más difíciles.'));
+ for(const s of topics(l)){const n=nDone(s.id),cur=levels(s.id).find(i=>!D.les[i]||!lvDone(i))||s.id+'-3';const r=el('div','ring'+(n===3?' m':''),null,el('i',null,n===3?'✓':n+'/3'));r.style.setProperty('--n',n);const b=btn('lesson'+(nx&&baseOf(nx)===s.id?' next':''),null,()=>lesson(cur));b.append(r,el('div',null,null,el('b',null,s.t),el('span',null,n===3?'Los 3 niveles hechos':`Nivel ${n+1}: ${L(cur).go}`)));M.append(b)}
+ M.append(el('div',null));M.lastChild.style.height='40px';
+ screen('home',installBox(),head,M)}
+
+/* ---------- lección ---------- */
+function lesson(id){const s=L(id),p=P(id),v=lvOf(id),S=el('div','steps'),next=p.s.findIndex(x=>!x);
+ const tabs=el('div','tabs');levels(baseOf(id)).forEach((i,j)=>{const b=btn('sm',`${D.les[i]&&lvDone(i)?'✓ ':''}Nivel ${j+1}`,()=>lesson(i));b.setAttribute('aria-pressed',i===id);tabs.append(b)});
+ let num=0;const row=(i,d,t,fn)=>{num++;S.append(el('div','step'+(p.s[i]?' done':''),null,el('span','ck',p.s[i]?'✓':num),el('div',null,null,el('b',null,v===3&&i===1?'Repaso escrito':v===3?'Charla completa':STEP[i]),el('div','note',d)),btn(i===next||(next<0&&i===2)?'big':'sm',t,fn)))};
+ if(v<3)row(0,'Palabras, frases y una regla corta',p.s[0]?'Volver a ver':'Empezar',()=>prep(id));
+ const going=D.run&&D.run.les===id,tg=D.talk&&D.talk.les===id&&D.talk.i>0;
+ row(1,going?`Te quedaste en el ejercicio ${D.run.i+1}`:v===3?'Todo lo del tema, casi sin opciones':'Escuchar, armar, completar, escribir y repetir',going?'Seguir':p.s[1]?'Repetir':'Empezar',()=>going?run():startSteps(id));
+ row(2,tg?`Te quedaste en el turno ${D.talk.i+1}`:['Una conversación con opciones para elegir','Un problema para resolver, mejor escribiendo o hablando','Escribiendo o hablando, sin opciones ni fonética'][v-1],tg?'Seguir':p.s[2]?'Repetir':'Empezar',()=>talk(id));
+ const k=[el('div','bar',null,back()),el('h1',null,s.t),tabs,el('h3',null,LV[v-1]),el('p',null,s.go+'.'),S];k[3].style.marginTop='18px';
+ if(p.s[2])k.push(el('p','note',`Tu mejor charla: ${p.best||0} respuestas a la primera.`+(p.m?' La repetiste bien otro día: la tenés dominada.':'')));
+ if(lvDone(id)&&v<3)k.push(el('div','acts',null,btn('big',`Pasar al nivel ${v+1}`,()=>lesson(levels(baseOf(id))[v]))));
+ screen('lesson',page(...k))}
+function rowW(x,extra){const a=el('div',null,null,T(x.p,x.l),TR(x),el('div',null,x.es));return el('div','w',null,a,...hearBtns(x.p,x.l),x.id&&!x.mine&&star(x.id),extra)}
+function prep(id){const s=L(id),W=s.w.map((_,i)=>item(id+':w'+i)),F=s.p.map((_,i)=>item(id+':p'+i));
+ const tip=el('div','box warn',null,el('h3',null,s.tip.t),el('p',null,s.tip.x),...s.tip.ex.map(e=>rowW({l:s.l,p:G(e[0]),tr:G(e[1]),es:e[2]})));
+ screen('prep',page(el('div','bar',null,back(()=>lesson(id),'← '+s.t)),el('h1',null,'Preparate antes de hablar'),el('div','box',null,el('h3',null,'Palabras'),...W.map(x=>rowW(x))),el('div','box',null,el('h3',null,'Frases para usar'),...F.map(x=>rowW(x))),tip,
+  el('div','acts',null,btn('big','Listo, a practicar',()=>{P(id).s[0]=1;s.w.forEach((_,i)=>learn(id+':w'+i,1));mark('les');startSteps(id)}))))}
+
+/* ---------- rondas de ejercicios ---------- */
+function startSteps(id){const v=lvOf(id),b=baseOf(id),src=v===3?[b,b+'-2']:[id],all=k=>shuffle(src.flatMap(i=>L(i)[k].map((_,j)=>i+':'+k+j)));
+ const W=[['mean','hear','rev','mean','type','hear','rev','type'],['rev','hear','type','rev','type','type'],['type','type','type','type','type','type']][v-1],F=[['build','say','build','build'],['build','say','build','build'],['build','say','build','build','build']][v-1];
+ const w=all('w'),p=all('p'),A=W.map((t,i)=>w[i]&&[t,w[i]]),B=F.map((t,i)=>p[i]&&[t,p[i]]),C=[...all('g').slice(0,v===3?4:3).map(i=>['gap',i]),...all('e').slice(0,2).map(i=>['err',i])],Q=[];
+ while(A.length||B.length||C.length){Q.push(A.shift(),B.shift(),A.shift(),C.shift())}const q=Q.filter(Boolean);
+ begin({les:id,q:q.map(x=>x[1]),t:q.map(x=>x[0])})}
+function review(){const q=due(D.lang).slice(0,15);if(!q.length){home();return}
+ begin({rev:1,q,t:q.map(id=>{const x=item(id),b=D.rep[id].b;return x.k==='g'?'gap':x.k==='e'?'err':x.k==='p'?'build':b>=2?'type':b===1?pick(['rev','hear'],1)[0]:'mean'})})}
+function begin(r){if(!r.les&&D.run&&D.run.les)D.keep=D.run;if(r.les)D.keep=null;D.run={i:0,ok:0,tot:r.q.length,miss:[],...r};save();run()}
+function run(){const r=D.run;if(!r){home();return}
+ while(r.i<r.q.length&&!item(r.q[r.i]))r.i++;
+ if(r.i>=r.q.length){runEnd();return}
+ const id=r.q[r.i],type=r.t[r.i],B=el('div'),pr=el('div','prog',null,el('i'));pr.firstChild.style.width=(r.endless?r.lives/3*100:r.i/r.q.length*100)+'%';
+ const out=()=>{if(r.les)lesson(r.les);else{if(r.endless)record(r);D.run=D.keep||null;D.keep=null;save();r.game&&r.game!=='favs'?games():home()}};
+ screen('run',page(el('div','bar',null,back(out,'✕'),pr,el('span','note',r.endless?`Vidas: ${r.lives} · Aciertos: ${r.ok}`:`${r.i+1} de ${r.q.length}`)),B));V.querySelector('.bar button').setAttribute('aria-label','Salir');
+ ex(B,item(id),type,res=>{ /* res: ok | casi | mal | salteado */
+  const good=res==='ok'||res==='casi',again=!r.endless&&r.i>=r.tot;if(good){if(!again)r.ok++;xp(r.endless&&r.ok>12?2:1);if(item(id).k==='p')D.ph[id]=1}
+  if(res==='mal'){if(!r.miss.includes(id))r.miss.push(id);if(r.endless)r.lives--;else{r.q.push(id);r.t.push(type)}}
+  if(!again&&res!=='salteado'){if(r.rev||D.rep[id]&&res==='mal')grade(id,good);else if(res==='mal'){learn(id,1);D.rep[id].n++}}
+  if(res==='salteado')r.tot=Math.max(1,r.tot-1);
+  r.i++;if(r.endless&&r.lives>0)more(r);save()},run)}
+/* desafío sin fin: elige lo que sigue según cuántas acertaste */
+function more(r){const l=D.lang,k=r.ok<5?['mean','rev','mean']:r.ok<12?['gap','err','rev',l==='he'?'spell':'gap','build']:['type','build','type','gap','build'],t=pick(k,1)[0],kind={build:'p',err:'e',gap:'g'}[t]||'w';
+ let a=ids(l,kind).filter(i=>!r.q.slice(-10).includes(i)&&(t!=='spell'||swaps(item(i).p).length));if(r.ok<5)a=a.filter(i=>lvOf(i.split(':')[0])===1);r.q.push(pick(a,1)[0]);r.t.push(t)}
+function record(r){const k='reto-'+D.lang,n=D.rec[k]||0;D.rec[k]=Math.max(n,r.ok);return r.ok>n}
+function runEnd(){const r=D.run;D.run=D.keep||null;D.keep=null;const v=r.les&&lvOf(r.les);let rec=false;
+ if(r.les){P(r.les).s[1]=1;if(v<3){L(r.les).w.forEach((_,i)=>learn(r.les+':w'+i,1));L(r.les).p.forEach((_,i)=>learn(r.les+':p'+i,2))}tod().les=1}else{tod()[r.rev?'rev':'game']=1;if(r.endless)rec=record(r)}save();
+ const A=el('div','acts c');if(r.les)A.append(btn('big','Ir a la charla guiada',()=>talk(r.les)),btn('alt','Volver a la lección',()=>lesson(r.les)));else{if(r.game)A.append(btn('big','Otra ronda',()=>game(r.game)));A.append(btn(r.game?'alt':'big','Volver al inicio',home))}
+ const d=dog(1);d.style.cssText='width:120px;margin:0 auto';
+ const kids=[el('div','show',null,d,el('h1',null,rec?'¡Nuevo récord!':'¡Terminaste!'),el('p',null,r.endless?`${r.ok} aciertos. Tu récord es ${D.rec['reto-'+D.lang]}.`:`${Math.min(r.ok,r.tot)} de ${r.tot} a la primera.`),A)];
+ if(r.miss.length)kids.push(el('div','box',null,el('h3',null,'Para seguir practicando'),el('p','note','Vuelven solas en tu próximo repaso.'),...r.miss.map(item).filter(Boolean).map(x=>rowW(x))));
+ screen('end',page(...kids))}
+
+/* dibuja un ejercicio; done(res) se llama una vez y next() al continuar */
+function ex(B,x,type,done,next){const l=x.l,he=l==='he';let closed=false;
+ if(type==='hear'&&!canHear(l))type='mean';if(type==='say'&&!canMic())type='build';if(type==='spell'&&!he)type='rev';
+ const Q=t=>B.append(el('p','q',t)),A=el('div');
+ function end(res,msg,showIt){if(closed)return;closed=true;A.querySelectorAll('button,input').forEach(b=>b.disabled=true);done(res);
+  const f=el('div','fb'+(res==='mal'?' no':res==='casi'?' mid':''));f.setAttribute('role','status');f.append(el('b',null,res==='ok'?pick(['¡Muy bien!','¡Eso es!','¡Perfecto!'],1)[0]:res==='casi'?'¡Casi!':res==='mal'?'Todavía no':'Salteado'));
+  if(msg)f.append(el('div',null,msg));if(showIt!==false){f.append(T(x.p,l));const t=TR(x);if(t)f.append(t);if(x.es)f.append(el('div',null,x.es))}
+  const c=btn('big','Continuar',next);f.append(el('div','acts',null,c,...hearBtns(x.p,l),!x.mine&&star(x.id)));B.append(f);c.focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ function choose(right,opts,txt,after){const O=el('div','opts');for(const o of shuffle([right,...opts])){const b=btn(txt?(he?'he':''):'',txt?vis(o,l):o,()=>{if(closed)return;const ok=o===right;b.classList.add(ok?'r':'x');if(!ok)[...O.children].find(c=>c.v===o)&&[...O.children].forEach(c=>c.v===right&&c.classList.add('r'));if(!ok&&x.bads)addErr(x,x.bads(o));end(ok?'ok':'mal',after)});b.v=o;if(txt)b.lang=l;O.append(b)}A.append(O)}
+ const same=l=>items(l,'w').filter(y=>y.es!==x.es&&norm(y.p)!==norm(x.p));
+ if(type==='mean'){Q('¿Qué significa?');const s=el('div','show',null,T(x.p,l),TR(x),el('div','acts c',null,...hearBtns(x.p,l)));B.append(s);choose(x.es,pick(same(l),3).map(y=>y.es));if(D.auto&&canHear(l))say(x.p,l)}
+ else if(type==='hear'){Q('Escuchá y elegí qué significa');B.append(el('div','show',null,el('div','acts c',null,...hearBtns(x.p,l))));choose(x.es,pick(same(l),3).map(y=>y.es));say(x.p,l)}
+ else if(type==='rev'){Q(he?'¿Cómo se dice en hebreo?':'¿Cómo se dice en inglés?');B.append(el('div','show',null,el('div','f',x.es)));choose(x.p,pick(same(l),3).map(y=>y.p),1)}
+ else if(type==='gap'){Q('Completá la frase');B.append(el('div','show',null,T(x.q.replace('___','＿＿＿'),l,'long'),el('div','note',x.es)));x.bads=o=>x.q.replace('___',o);choose(x.a,x.o,1,x.why)}
+ else if(type==='err'){Q('¿Cuál está bien dicha?');x.bads=o=>o;choose(x.p,[x.bad],1,x.why)}
+ else if(type==='spell'){Q('¿Cuál está bien escrita?');B.append(el('div','show',null,el('div','f',x.es),el('div','tr',x.tr),el('div','acts c',null,...hearBtns(x.p,l))));x.bads=o=>o;choose(x.p,swaps(x.p),1)}
+ else if(type==='build'){Q('Armá la frase');B.append(el('div','show',null,el('div','f long',x.es)));const clean=t=>t.replace(/[.,!?]+$/,''),tk=x.p.split(' ').map(clean).filter(Boolean),extra=pick([...new Set(items(l,'p').flatMap(y=>y.p.split(' ').map(clean)))].filter(t=>!tk.some(k=>norm(k)===norm(t))),2);
+  const a=el('div','tiles ans'+(he?' he':'')),b=el('div','tiles'+(he?' he':'')),ck=btn('big','Comprobar',()=>{const got=[...a.children].map(c=>c.v),s=norm(got.join(' '));if(s===norm(tk.join(' ')))return end('ok');if(got.length===tk.length&&[...got].sort().join('|')===[...tk].sort().join('|'))return end('casi','Usaste las palabras justas. Puede haber otro orden posible, pero este es el de la lección:');if(sim(got.join(' '),x.p)>.5)addErr(x,got.join(' '));end('mal','Se arma así:')});ck.disabled=true;
+  for(const t of shuffle([...tk,...extra])){const c=btn('',vis(t,l),()=>{(c.parentNode===a?b:a).append(c);ck.disabled=!a.children.length});c.v=t;c.lang=l;b.append(c)}A.append(a,b,el('div','acts',null,ck))}
+ else if(type==='type'){const h=canHear(l);Q(h?'Escuchá y escribí la palabra':`Escribila en ${he?'hebreo':'inglés'}`);B.append(el('div','show',null,el('div','f',x.es),!h&&TR(x),h&&el('div','acts c',null,...hearBtns(x.p,l))));typed(A,l,'Comprobar',v=>{const t=s=>norm(s).replace(/^to /,''),a=t(v),b=t(x.p);if(a===b)return end('ok');if(sim(v,x.p)>.4)addErr(x,v);if(b.length>3&&lev(a,b)===1)return end('casi','Una letra de diferencia. Se escribe así:');end('mal','Se escribe así:')});if(h)say(x.p,l)}
+ else if(type==='say'){Q('Escuchá y repetí en voz alta');B.append(el('div','show',null,T(x.p,l,'long'),TR(x),el('div','note',x.es),el('div','acts c',null,...hearBtns(x.p,l))));let tries=0;const info=el('p','note','El micrófono comprueba si se entiende la frase, no califica tu acento.');
+  A.append(info,el('div','acts c',null,micBtn(l,t=>{const s=sim(t,x.p);tries++;if(s>=.75)end('ok',`Se entendió: "${t}"`);else if(tries>=3)end('salteado',`Se entendió: "${t}". Seguimos, y la practicás otro día.`);else info.textContent=`Se entendió: "${t}". Probá otra vez, más despacio.`}),btn('sm','Saltear',()=>end('salteado'))));if(D.auto&&canHear(l))say(x.p,l)}
+ B.append(A)}
+/* cambia una letra por otra que suena parecido */
+const SW={'א':'ע','ע':'א','ט':'ת','ת':'ט','כ':'ק','ק':'כ','ח':'כ','ס':'ש','ש':'ס','צ':'ז','ז':'צ','ב':'ו'};
+function swaps(p){const o=[];[...p].forEach((c,i)=>{if(!SW[c])return;const last=i===p.length-1||p[i+1]===' ';if(last&&/[קח]/.test(c))return;o.push(p.slice(0,i)+SW[c]+p.slice(i+1))});return pick(o,3)}
+/* campo de texto con teclado hebreo en pantalla */
+function typed(A,l,label,fn){const i=el('input');i.type='text';i.id='resp';i.autocomplete='off';i.spellcheck=false;i.lang=l;i.dir=l==='he'?'rtl':'ltr';i.setAttribute('aria-label','Tu respuesta');i.setAttribute('autocapitalize','off');
+ const f=el('form',null,null,i);f.style.marginTop='14px';f.onsubmit=e=>{e.preventDefault();if(i.value.trim())fn(i.value)};A.append(f);
+ if(l==='he'){const k=el('div','kb');const put=t=>{const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;if(t==='del'){const s=a===b?Math.max(0,a-1):a;i.value=i.value.slice(0,s)+i.value.slice(b);i.setSelectionRange(s,s)}else{i.value=i.value.slice(0,a)+t+i.value.slice(b);i.setSelectionRange(a+t.length,a+t.length)}};
+  for(const r of ['קראטוןםפ','שדגכעיחלךף','זסבהנמצתץ'])k.append(el('div',null,null,...[...r].map(c=>btn('',c,()=>put(c)))));k.append(el('div',null,null,btn('wide','Espacio',()=>put(' ')),btn('wide','Borrar',()=>put('del'))));A.append(k)}
+ const b=el('button','big',label);b.type='button';b.onclick=()=>f.requestSubmit();A.append(el('div','acts',null,b));if(matchMedia('(pointer:fine)').matches)setTimeout(()=>i.focus({preventScroll:true}),50);return i}
+
+/* ---------- juegos ---------- */
+const GAMES=[['reto','Desafío sin fin','3 vidas, cada vez más difícil','--a'],['mix','Mezcla rápida','Un poco de todo','--b'],['mean','¿Qué significa?','Leé y elegí','--i'],['rev','Al revés','Del español a la palabra','--b'],['build','Armá la frase','Ordená las palabras','--i'],['err','¿Cuál está bien?','Encontrá el error','--a'],['gap','Completá','Verbos y preposiciones','--b'],['spell','Letras que confunden','Suenan igual, se escriben distinto','--a'],['type','Escribí la palabra','Con teclado en pantalla','--i']];
+function games(){const q=el('div','quick');for(const [k,a,b,c] of GAMES){if(k==='spell'&&D.lang!=='he')continue;const x=btn('',null,()=>game(k));x.style.setProperty('--c',`var(${c})`);x.append(el('b',null,a),el('span',null,b));q.append(x)}
+ screen('games',page(el('div','bar',null,back()),el('h1',null,'Juegos cortos'),el('p','note','Lo que falles se suma a tu repaso y a tus errores.'),q))}
+function game(k){const l=D.lang,Q=[],add=(t,kind,n,f)=>pick(ids(l,kind).filter(f||(()=>1)),n).forEach(id=>Q.push([t,id]));
+ if(k==='reto'){const r={game:k,endless:1,lives:3,ok:0,q:[],t:[]};more(r);begin(r);return}
+ if(k==='favs')pick(favs(l),12).forEach(id=>{const x=item(id);Q.push([x.k==='g'?'gap':x.k==='e'?'err':x.k==='p'?'build':pick(['rev','type','mean'],1)[0],id])});
+ else if(k==='errs')pick(live(D.err).filter(i=>D.err[i].l===l),12).forEach(id=>Q.push([item(id).es&&item(id).p.split(' ').length>1&&Math.random()<.4?'build':'err',id]));
+ else if(k==='mix'){add('mean','w',2);add('rev','w',1);add('hear','w',1);add('build','p',1);add('gap','g',1);add('err','e',1);add(l==='he'?'spell':'type','w',1,id=>l!=='he'||swaps(item(id).p).length)}
+ else add(k,{build:'p',err:'e',gap:'g'}[k]||'w',8,id=>k!=='spell'||swaps(item(id).p).length);
+ if(!Q.length){home();return}
+ const s=shuffle(Q);begin({game:k,q:s.map(x=>x[1]),t:s.map(x=>x[0])})}
+
+/* ---------- charla guiada ---------- */
+let tMode='elegir';
+const refsOf=id=>(lvOf(id)===3?[baseOf(id),baseOf(id)+'-2']:[id]).flatMap(i=>L(i).d.map((_,j)=>i+':'+j));
+const turn=r=>{const [a,j]=r.split(':');return{s:L(a),d:L(a).d[j],dId:a+':d'+j,aId:a+':a'+j}};
+function talk(id){if(!D.talk||D.talk.les!==id||!D.talk.refs)D.talk={les:id,refs:refsOf(id),i:0,first:0,fail:0};if(lvOf(id)>1)tMode='decir';save();drawTalk()}
+function surprise(){const l=D.lang;D.talk={les:'mix-'+l,mix:1,refs:pick(LESSONS.filter(s=>s.l===l),5).map(s=>s.id+':'+Math.floor(Math.random()*s.d.length)),i:0,first:0,fail:0};tMode='decir';save();drawTalk()}
+/* globo de la otra persona; en el nivel 3 la ayuda queda guardada en un botón */
+function bubble(line,l,who,id,hard){const x={l,p:G(line[0]),tr:G(line[1]),es:G(line[2])},f=T(x.p,l),m=el('div','m '+who,null,f);
+ if(who==='me'){if(id)m.append(el('div','acts',null,star(id)));return m}
+ const t=TR(x),es=el('div','note',x.es);es.hidden=true;const audio=canHear(l);if(t){m.append(t);t.hidden=!!hard}if(hard&&audio)f.hidden=true;
+ const b=btn('sm',hard?'Ayuda':'Ver traducción',()=>{const show=es.hidden;es.hidden=!show;if(hard){if(t)t.hidden=!show;if(audio)f.hidden=!show}b.textContent=hard?(show?'Ocultar ayuda':'Ayuda'):show?'Ocultar traducción':'Ver traducción'});
+ m.append(es,el('div','acts',null,...hearBtns(x.p,l),b,id&&star(id)));return m}
+function drawTalk(){const t=D.talk,N=t.refs.length,hard=!t.mix&&lvOf(t.les)===3,l=turn(t.refs[0]).s.l,box=el('div'),pr=el('div','prog',null,el('i'));pr.firstChild.style.width=(t.i/N*100)+'%';
+ let prev='';const scene=r=>{const a=r.split(':')[0];if(a!==prev&&(t.mix||hard))box.append(el('p','scene',`${L(a).t} · ${L(a).who}`));prev=a};
+ for(let i=0;i<t.i;i++){scene(t.refs[i]);const x=turn(t.refs[i]);box.append(bubble(x.d[0],l,'ai',x.aId),bubble(x.d[2],l,'me',x.dId))}
+ const end=t.i>=N,x=turn(t.refs[end?N-1:t.i]);if(!end)scene(t.refs[t.i]);const line=end?(t.mix?null:x.s.end):x.d[0],cur=line?bubble(line,l,'ai',end?'':x.aId,hard&&!end):el('div');box.append(cur);
+ screen('talk',page(el('div','bar',null,back(()=>t.mix?home():lesson(t.les),'← Salir'),pr),el('h1',null,t.mix?'Charla sorpresa':L(t.les).t),el('p','note',(t.mix?'Cinco situaciones al azar.':`Nivel ${lvOf(t.les)}. Hablás con: ${L(t.les).who}.`)+' Reconoce las respuestas previstas, no usa IA.'),box));
+ if(line&&D.auto&&canHear(l))say(G(line[0]),l);
+ if(end)talkEnd(box);else answer(box,x.d,l,hard);
+ if(t.i)(cur.previousElementSibling&&cur.previousElementSibling.className==='scene'?cur.previousElementSibling:cur).scrollIntoView({block:'start'})}
+function answer(box,d,l,hard){const t=D.talk,ok=G(d[2][0]),X=why=>({l,p:ok,es:G(d[2][2]),why}),bads=[[G(d[3][0]),d[3][1]],[G(d[4][0]),d[4][1]]],pts=t.mix?3:lvOf(t.les)+1;let spoken=false;
+ const A=el('div'),F=el('div'),tabs=el('div','tabs');tabs.hidden=hard;box.append(el('div','goalc',null,el('b',null,'Tu turno'),el('div',null,d[1])),tabs,A,F);
+ const good=msg=>{if(!t.fail)t.first++;t.fail=0;t.i++;xp(pts);if(msg)toast(msg);drawTalk()};
+ const wrong=(why,show)=>{t.fail++;save();const f=el('div','fb no',null,el('b',null,'Probá otra vez'),el('div',null,why));f.setAttribute('role','status');if(show&&(!hard||t.fail>1))f.append(el('div','note','Podés decir:'),T(ok,l),el('div',null,G(d[2][2])),el('div','acts',null,...hearBtns(ok,l)));F.replaceChildren(f);f.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ function draw(){const mode=hard?'decir':tMode;A.replaceChildren();F.replaceChildren();tabs.replaceChildren(...[['elegir','Elegir'],['decir','Escribir o hablar']].map(([k,x])=>{const b=btn('sm',x,()=>{tMode=k;draw()});b.setAttribute('aria-pressed',k===mode);return b}));
+  if(mode==='elegir'){const O=el('div','opts');for(const [p,why] of shuffle([[ok,null],...bads])){const b=btn(l==='he'?'he':'',vis(p),()=>{if(!why)return good();b.classList.add('x');b.disabled=true;addErr(X(why),p,true);wrong(why)});b.lang=l;O.append(b)}A.append(O)}
+  else{const chk=v=>{const all=[[ok,null],...bads].map(([p,why])=>({p,why,s:sim(v,p)})).sort((a,b)=>b.s-a.s),b=all[0];
+    if(b.s>=.82&&!b.why){if(b.s<1&&!spoken)addErr(X('Se entendió, pero la forma de la lección es esta.'),v,true);return good(b.s<1?(spoken?'Se entendió.':'Se entendió. La diferencia quedó en Mis errores.'):'')}
+    if(b.s>=.9&&b.why){addErr(X(b.why),b.p,true);return wrong(b.why)}wrong('No coincide con lo que espera esta lección. Puede que esté bien dicho de otra forma.',true)};
+   const i=typed(A,l,'Enviar',chk);i.addEventListener('input',()=>{spoken=false});const r=A.lastChild;if(canMic())r.append(micBtn(l,x=>{i.value=x;spoken=true}));r.append(btn('sm','Pista',()=>{F.replaceChildren(el('div','fb mid',null,el('b',null,'Pista'),el('div',null,G(d[2][2])),el('div','tr',l==='he'?G(d[2][1]):ok.split(' ').slice(0,3).join(' ')+'…')));t.fail++;save()}))}}
+ draw()}
+function talkEnd(box){const t=D.talk,n=t.first,N=t.refs.length;D.talk=null;tod().les=1;const A=el('div','acts');let msg;
+ if(t.mix){const k='mix-'+D.lang;D.rec[k]=Math.max(D.rec[k]||0,n);msg='Cada vez que entrás salen situaciones distintas.';A.append(btn('big','Otra charla sorpresa',surprise),btn('alt','Volver al inicio',home))}
+ else{const p=P(t.les),v=lvOf(t.les),again=p.s[2]&&p.day&&p.day!==day();p.s[2]=1;p.best=Math.max(p.best||0,n);if(again&&n>=N-1)p.m=1;if(!p.day)p.day=day();if(v<3)L(t.les).p.forEach((_,i)=>learn(t.les+':p'+i,2));
+  const to=v<3&&levels(baseOf(t.les))[v];msg=v<3?`Ahora viene el nivel ${v+1}, más difícil.`:'Terminaste los 3 niveles de este tema. Seguí con otro o con la charla sorpresa.';
+  A.append(to?btn('big',`Ir al nivel ${v+1}`,()=>lesson(to)):btn('big','Charla sorpresa',surprise),btn('alt','Repetir',()=>talk(t.les)),btn('alt','Volver al inicio',home))}
+ save();const d=dog(1);box.append(el('div','box',null,el('div','bar',null,d,el('div',null,null,el('h3',null,'¡Lo resolviste!'),el('div',null,`${n} de ${N} respuestas a la primera.`))),el('p','note',msg),A))}
+
+/* ---------- palabras, progreso y ajustes ---------- */
+function addWord(){const mk=(id,t,req,l)=>{const i=el('input');i.type='text';i.id=id;i.required=req;if(l)i.lang=l;i.autocomplete='off';const la=el('label',null,t);la.append(i);return[la,i]};const l=D.lang;
+ const [a,p]=mk('n-p',l==='he'?'En hebreo':'En inglés',true,l),[b,es]=mk('n-es','Qué significa',true),[c,tr]=mk('n-tr','Cómo suena (opcional)',false);if(l==='he')p.dir='rtl';
+ const f=el('form','box add',null,a,b,l==='he'&&c);const s=el('button','big','Guardar para repasar');s.type='submit';f.append(el('div','acts',null,s));
+ f.onsubmit=e=>{e.preventDefault();if(!p.value.trim()||!es.value.trim())return;const id='own:'+Date.now().toString(36);D.own[id]={l,p:p.value.trim(),es:es.value.trim(),tr:tr.value.trim()};learn(id,0);toast('Guardada. Ya está en tu repaso de hoy.');f.reset();p.focus()};
+ screen('add',page(el('div','bar',null,back()),el('h1',null,'Agregá una palabra'),el('p','note','Una palabra o frase que escuchaste y querés recordar. Entra en tu repaso de hoy.'),f))}
+const when=r=>r.d<=day()?'para repasar hoy':r.d===day(1)?'vuelve mañana':'vuelve el '+r.d.split('-').reverse().slice(0,2).join('/');
+function words(){const l=D.lang,a=Object.keys(D.rep).map(item).filter(x=>x&&x.l===l&&(x.k==='w'||x.k==='p')).sort((x,y)=>D.rep[y.id].n-D.rep[x.id].n||(D.rep[x.id].d<D.rep[y.id].d?-1:1));
+ const sec=(t,k,none)=>{const b=el('div','box',null,el('h3',null,t));const z=a.filter(k);if(!z.length)b.append(el('p','note',none));for(const x of z){const r=D.rep[x.id];const w=rowW(x,x.own&&btn('sm','Borrar',()=>{D.own[x.id]={x:1,u:Date.now()};save();words()}));w.firstChild.append(el('div','note',(r.n?`fallada ${r.n} ${r.n===1?'vez':'veces'} · `:'')+when(r)));b.append(w)}return b};
+ screen('words',page(el('div','bar',null,back()),el('h1',null,'Mis palabras'),el('div','acts',null,btn('big','Agregar una palabra',addWord)),sec('Las que agregaste',x=>x.own,'Todavía no agregaste ninguna.'),sec('De las lecciones',x=>!x.own,'Se llena con tus lecciones.')))}
+function favorites(){const l=D.lang,f=favs(l).sort((a,b)=>D.fav[b].u-D.fav[a].u).map(item),b=el('div','box');if(!f.length)b.append(el('p',null,'Todavía no guardaste ninguna. Tocá ☆ al lado de una palabra o una frase y aparece acá.'));for(const x of f)b.append(rowW(x));
+ screen('favs',page(el('div','bar',null,back()),el('h1',null,'Favoritas'),f.length>0&&el('div','acts',null,btn('big','Practicar favoritas',()=>game('favs'))),b))}
+function errors(){const l=D.lang,E=live(D.err).filter(i=>D.err[i].l===l).sort((a,b)=>D.err[b].n-D.err[a].n||D.err[b].u-D.err[a].u),b=el('div','box');if(!E.length)b.append(el('p',null,'Todavía no hay errores guardados. Lo que escribas o elijas mal queda acá, con la forma correcta.'));
+ for(const id of E){const e=D.err[id],bad=T(e.bad,l,'badt');const w=el('div','w',null,el('div',null,null,el('div','note','Pusiste'),bad,el('div','note','Correcto'),T(e.good,l),e.es&&el('div',null,e.es),e.why&&el('div','why',e.why),el('div','note',`${e.n} ${e.n===1?'vez':'veces'} · última: ${e.d.split('-').reverse().slice(0,2).join('/')}`)),...hearBtns(e.good,l),btn('sm','Ya lo sé',()=>{const u=Date.now();D.err[id]={...e,x:1,u};if(D.rep[id])D.rep[id].u=u;save();errors()}));b.append(w)}
+ screen('errors',page(el('div','bar',null,back()),el('h1',null,'Mis errores'),el('p','note','Los que más se repiten van primero.'),E.length>0&&el('div','acts',null,btn('big','Practicar mis errores',()=>game('errs'))),b))}
+function progress(){const l=D.lang,rs=Object.keys(D.rep).filter(i=>item(i)?.l===l);const num=(n,t)=>el('div','box',null,el('b',null,n),t);
+ const cal=el('div','cal',null,...['L','M','M','J','V','S','D'].map(x=>el('b',null,x)));const off=(new Date().getDay()+6)%7;for(let i=-21-off;i<=6-off;i++){const d=day(i),c=el('i',D.days[d]?'y':'',+d.slice(8));if(!i)c.classList.add('t');if(i>0)c.style.opacity=.4;c.title=`${d}: ${D.days[d]||0} puntos`;cal.append(c)}
+ const lv=topics(l).length*3,dn=topics(l).reduce((a,s)=>a+nDone(s.id),0);
+ screen('progress',page(el('div','bar',null,back()),el('h1',null,'Tu progreso'),el('p','note',cst==='ok'?'Guardado en tu cuenta de Claude. Lo ves igual en la compu y en el celular.':cst==='error'?'No se pudo guardar en tu cuenta. Quedó en este dispositivo y se vuelve a intentar cuando sigas practicando.':'Guardado en este dispositivo.'),
+  el('div','nums',null,num(total(),'puntos en total'),num(D.days[day()]||0,'puntos hoy'),num(streak(),'días seguidos')),el('h2',null,l==='he'?'Hebreo':'Inglés'),
+  el('div','nums',null,num(dn+' / '+lv,'niveles hechos'),num(rs.filter(i=>D.rep[i].b>=3).length,'recordadas a largo plazo'),num(Object.keys(D.ph).filter(i=>item(i)?.l===l).length,'frases logradas'),num(D.rec['reto-'+l]||0,'récord del desafío')),el('div','box',null,el('h3',null,'Días de práctica'),cal,el('p','note','Los puntos, la racha y el calendario suman los dos idiomas.'))))}
+function settings(){const S=el('div','box');const opt=(t,d,k,c)=>{const o=el('div','opt');for(const [v,x] of c){const b=btn('sm',x,()=>{D[k]=v;save();settings()});b.setAttribute('aria-pressed',D[k]===v);o.append(b)}S.append(el('div','set',null,el('b',null,t),el('div','note',d),o))};
+ opt('En hebreo hablo en','Cambia las frases en primera persona: צריך o צריכה.','gen',[['m','Masculino'],['f','Femenino']]);opt('Fonética','El hebreo escrito con letras latinas, debajo de cada palabra.','tr',[[true,'Mostrar'],[false,'Ocultar']]);opt('Leer en voz alta','Reproduce las frases automáticamente.','auto',[[true,'Sí'],[false,'No']]);
+ const vt=l=>voice(l)?'del dispositivo':cTts?'de Claude':'no disponible';S.append(el('div','set',null,el('b',null,'Sonido y micrófono'),el('div','note',`Voz en hebreo: ${vt('he')}. Voz en inglés: ${vt('en')}. Micrófono: ${canMic()?'disponible para probar':'no disponible'}.`),el('div','opt',null,btn('sm','Probar hebreo',()=>say('שלום, מה נשמע?','he')),btn('sm','Probar inglés',()=>say('Hello, how are you?','en')))));
+ const ta=el('textarea');ta.id='pase';ta.rows=3;ta.setAttribute('aria-label','Código de progreso');ta.placeholder='El código aparece acá, o pegá el del otro dispositivo';
+ S.append(el('div','set',null,el('b',null,'Pasar mi progreso a otro dispositivo'),el('div','note','Copiá el código acá, abrí Ajustes en el otro dispositivo, pegalo y tocá "Traer". Se suma a lo que ya tengas ahí.'),ta,el('div','opt',null,btn('sm','Copiar mi código',async()=>{ta.value='LASHON1:'+btoa(unescape(encodeURIComponent(shared())));ta.select();try{await navigator.clipboard.writeText(ta.value);toast('Código copiado.')}catch(e){toast('Tocá el código, seleccioná todo y copialo.')}}),btn('sm','Traer',()=>{let o=null;try{const v=ta.value.replace(/\s/g,'');if(v.startsWith('LASHON1:'))o=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))))}catch(e){}if(!o||typeof o!=='object'||!o.rep||!o.days){toast('Ese código no está completo. Copialo de nuevo.');return}D=merge({...D,epoch:0},{...o,epoch:0});D.epoch=Date.now();save();toast('Listo, tu progreso ya está acá.');home()}))));
+ let sure=0;const del=btn('sm','Borrar mis datos de prueba',()=>{if(!sure++){del.textContent='Tocá otra vez para borrar todo';return}D={...fresh(),epoch:Date.now()};save();cloudSoon(0);toast('Listo, empezás de cero.');home()});S.append(el('div','set',null,el('b',null,'Datos del prototipo'),el('div','note','Puntos, errores, favoritas y niveles. Borrarlos no afecta tu app actual.'),el('div','opt',null,del)));
+ screen('settings',page(el('div','bar',null,back()),el('h1',null,'Ajustes'),S))}
+/* instalar en el celular: solo en la versión con manifest */
+let askInstall=null;const PWA=!!document.querySelector('link[rel=manifest]'),alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;if(view==='home')home()});addEventListener('appinstalled',()=>{askInstall=null;if(view==='home')home()});
+function installBox(){if(!PWA||alone())return '';const ios=/iPhone|iPad/i.test(navigator.userAgent);if(!askInstall&&!ios)return '';return el('div','proto',null,el('div','wrap inst',null,el('span',null,ios?'Para instalarla: abrila en Safari, tocá Compartir y después "Agregar a inicio".':'Instalá Lashon en tu dispositivo.'),!ios&&btn('sm','Instalar',async()=>{const p=askInstall;askInstall=null;p.prompt();await p.userChoice;home()})))}
+if(PWA&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+home();cloud();
+}
+</script></body></html>
