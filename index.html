@@ -89,6 +89,7 @@ textarea{font:inherit;font-size:16px;width:100%;margin-top:8px;border:2px solid 
 .top{color:#102c47}.brand{color:#123f66}.brand h1{color:#102c47}.top p{color:#1b4163}
 .seg button{color:#1b4163}.seg button[aria-pressed=true]{background:#123f66;color:#fff}
 .stat{color:#1b4163}.stat b{color:#102c47}
+.pasos{margin:0;padding-inline-start:22px}.pasos li{margin:8px 0}
 </style></head><body>
 <div id="v"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -539,15 +540,26 @@ let cTts=null,cDict=null,sayN=0;
 const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const synth=window.speechSynthesis;
 const voice=l=>{if(!synth)return null;const v=synth.getVoices().filter(x=>(l==='he'?/^(he|iw)/i:/^en/i).test(x.lang));return v.find(x=>/natural|google/i.test(x.name))||v[0]||null};
-const canHear=l=>!!(voice(l)||cTts);
+/* algunos celulares hablan hebreo aunque no lo informen: se recuerda solo en este dispositivo */
+const VK='lashon-voz-',heard=l=>{try{return !!synth&&localStorage.getItem(VK+l)==='1'}catch(e){return false}},setHeard=(l,v)=>{try{v?localStorage.setItem(VK+l,'1'):localStorage.removeItem(VK+l)}catch(e){}};
+const canHear=l=>!!(voice(l)||cTts||heard(l));
 if(synth)synth.onvoiceschanged=()=>{if(view==='home')home()};
 use('tts').then(t=>{cTts=t;if(t&&view==='home')home()});use('dictation').then(d=>{cDict=d;if(d){d.onFinal(({text})=>micCb&&micCb(text));d.onState(({state})=>{if(state==='idle')micEnd()})}});
-async function say(text,l,slow){const n=++sayN;text=plain(text);const v=voice(l);
- if(v){synth.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=slow?.65:.95;u.onerror=e=>{if(n===sayN&&!/interrupted|canceled/.test(e.error))toast('No se pudo reproducir el audio. Tocá "Escuchar" otra vez.')};synth.speak(u);return}
+async function say(text,l,slow,force){const n=++sayN;text=plain(text);const v=voice(l);
+ if(v||(synth&&!cTts&&(force||heard(l)))){synth.cancel();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=v?v.lang:l==='he'?'he-IL':'en-US';u.rate=slow?.65:.95;u.onerror=e=>{if(n===sayN&&!/interrupted|canceled/.test(e.error))toast('No se pudo reproducir el audio. Tocá "Escuchar" otra vez.')};synth.speak(u);return}
  if(cTts){try{await cTts.speak(text,{language:l,rate:slow?.75:1})}catch(e){if(n===sayN&&e&&e.code==='rate_limited')toast('La voz no está disponible ahora. Podés seguir sin audio.')}return}
  toast(noVoice(l))}
 const phone=/Android|iPhone|iPad/i.test(navigator.userAgent);
-const noVoice=l=>phone?`Este celular no tiene voz en ${l==='he'?'hebreo':'inglés'}. Se agrega gratis en los ajustes de voz del teléfono.`:`Este navegador no tiene voz en ${l==='he'?'hebreo':'inglés'}. Probá abrir Lashon en Microsoft Edge.`;
+const noVoice=l=>phone?`Este celular no tiene voz en ${l==='he'?'hebreo':'inglés'}. Se agrega gratis, en un par de minutos.`:`Este navegador no tiene voz en ${l==='he'?'hebreo':'inglés'}. Probá abrir Lashon en Microsoft Edge.`;
+function voiceHelp(l){const L=l==='he'?'hebreo':'inglés',ios=/iPhone|iPad/i.test(navigator.userAgent),ol=(h,x)=>el('div','box',null,el('h3',null,h),el('ol','pasos',null,...x.map(y=>el('li',null,y))));
+ const ask=el('div','acts');ask.setAttribute('aria-live','polite');
+ const test=btn('big','Probar la voz',()=>{say(l==='he'?'שלום, מה נשמע?':'Hello, how are you?',l,0,1);ask.replaceChildren(el('b',null,'¿Escuchaste la frase en '+L+'?'),btn('sm','Sí, se escuchó',()=>{setHeard(l,1);toast('Listo, ya tenés audio.');home()}),btn('sm','No',()=>{setHeard(l,0);ask.replaceChildren(el('span','note','Seguí los pasos de abajo y después tocá "Ya la agregué".'))}))});
+ screen('voz',page(el('div','bar',null,back()),el('h1',null,'Agregar la voz en '+L),el('p','note','Es gratis. Se hace una sola vez en los ajustes del teléfono, no en Lashon.'),
+  el('div','box',null,el('h3',null,'Primero, probá'),el('p',null,'Subí el volumen y tocá el botón. Algunos teléfonos hablan aunque no avisen que tienen la voz.'),test,ask),
+  ...(ios?[ol('iPhone',['Abrí Ajustes → Accesibilidad → Leer y hablar (o Contenido leído) → Voces.','Elegí '+(l==='he'?'Hebreo':'Inglés')+' y descargá una voz.','Volvé acá y tocá "Ya la agregué".'])]
+  :[ol('Android',['Abrí los Ajustes del teléfono y escribí en el buscador: texto a voz.','En "Motor preferido", elegí el de Google (Servicios de voz de Google, o Reconocimiento y síntesis de voz).','Tocá la ruedita al lado del motor → "Instalar datos de voz" → '+(l==='he'?'Hebreo (Israel)':'Inglés')+' → descargar.','Cerrá Lashon del todo, abrila otra vez y volvé a probar.']),
+   el('p','note','En Samsung suele estar en Ajustes → Administración general → Texto a voz. Si el motor de Google no aparece, instalá o actualizá "Reconocimiento y síntesis de voz de Google" en Play Store: es gratis.')]),
+  el('div','acts',null,btn('alt','Ya la agregué',()=>location.reload()))))}
 function hush(){sayN++;if(synth)synth.cancel();if(cTts)cTts.stop()}
 const hearBtns=(p,l)=>canHear(l)?[btn('sm','Escuchar',()=>say(p,l)),btn('sm','Lento',()=>say(p,l,1))]:[];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOff=false,rec=null,micCb=null,micEndCb=null;
@@ -592,7 +604,7 @@ function home(){const l=D.lang,nx=nextL(l),nd=due(l).length,t=tod(),st=streak();
  goalB.style.marginTop=0;
  const q=(c,a,b,fn)=>{const x=btn('',null,fn);x.style.setProperty('--c',c);x.append(el('b',null,a),el('span',null,b));return x};
  const M=el('main','wrap'),rec=D.rec['reto-'+l]||0;
- if(!canHear(l))M.append(el('div','box warn',null,el('b',null,`Falta la voz en ${l==='he'?'hebreo':'inglés'}`),el('p','note',noVoice(l)+' Todo lo demás funciona igual, sin audio.')));
+ if(!canHear(l))M.append(el('div','box warn',null,el('b',null,`Falta la voz en ${l==='he'?'hebreo':'inglés'}`),el('p','note',noVoice(l)+' Todo lo demás funciona igual, sin audio.'),phone&&synth?el('div','acts',null,btn('sm','Agregar la voz',()=>voiceHelp(l))):''));
  M.append(el('h2',null,'Tu meta de hoy'),goalB,el('h2',null,'Sin límite'),
   el('div','quick two',null,q('var(--b)','Desafío sin fin',rec?`Tu récord: ${rec}. Se pone más difícil a medida que acertás`:'3 vidas. Se pone más difícil a medida que acertás',()=>game('reto')),q('var(--i)','Charla sorpresa','5 situaciones al azar de temas distintos',surprise)),
   el('h2',null,'Lo tuyo'),
@@ -760,7 +772,7 @@ function progress(){const l=D.lang,rs=Object.keys(D.rep).filter(i=>item(i)?.l===
   el('div','nums',null,num(dn+' / '+lv,'niveles hechos'),num(rs.filter(i=>D.rep[i].b>=3).length,'recordadas a largo plazo'),num(Object.keys(D.ph).filter(i=>item(i)?.l===l).length,'frases logradas'),num(D.rec['reto-'+l]||0,'récord del desafío')),el('div','box',null,el('h3',null,'Días de práctica'),cal,el('p','note','Los puntos, la racha y el calendario suman los dos idiomas.'))))}
 function settings(){const S=el('div','box');const opt=(t,d,k,c)=>{const o=el('div','opt');for(const [v,x] of c){const b=btn('sm',x,()=>{D[k]=v;save();settings()});b.setAttribute('aria-pressed',D[k]===v);o.append(b)}S.append(el('div','set',null,el('b',null,t),el('div','note',d),o))};
  opt('En hebreo hablo en','Cambia las frases en primera persona: צריך o צריכה.','gen',[['m','Masculino'],['f','Femenino']]);opt('Fonética','El hebreo escrito con letras latinas, debajo de cada palabra.','tr',[[true,'Mostrar'],[false,'Ocultar']]);opt('Leer en voz alta','Reproduce las frases automáticamente.','auto',[[true,'Sí'],[false,'No']]);
- const vt=l=>voice(l)?'del dispositivo':cTts?'de Claude':'no disponible';S.append(el('div','set',null,el('b',null,'Sonido y micrófono'),el('div','note',`Voz en hebreo: ${vt('he')}. Voz en inglés: ${vt('en')}. Micrófono: ${canMic()?'disponible para probar':'no disponible'}.`),el('div','opt',null,btn('sm','Probar hebreo',()=>say('שלום, מה נשמע?','he')),btn('sm','Probar inglés',()=>say('Hello, how are you?','en')))));
+ const vt=l=>voice(l)||heard(l)?'del dispositivo':cTts?'de Claude':'no disponible';S.append(el('div','set',null,el('b',null,'Sonido y micrófono'),el('div','note',`Voz en hebreo: ${vt('he')}. Voz en inglés: ${vt('en')}. Micrófono: ${canMic()?'disponible para probar':'no disponible'}.`),el('div','opt',null,btn('sm','Probar hebreo',()=>say('שלום, מה נשמע?','he')),btn('sm','Probar inglés',()=>say('Hello, how are you?','en')),...(phone&&synth?[btn('sm','Agregar la voz en hebreo',()=>voiceHelp('he'))]:[]))));
  const ta=el('textarea');ta.id='pase';ta.rows=3;ta.setAttribute('aria-label','Código de progreso');ta.placeholder='El código aparece acá, o pegá el del otro dispositivo';
  S.append(el('div','set',null,el('b',null,'Pasar mi progreso a otro dispositivo'),el('div','note','Copiá el código acá, abrí Ajustes en el otro dispositivo, pegalo y tocá "Traer". Se suma a lo que ya tengas ahí.'),ta,el('div','opt',null,btn('sm','Copiar mi código',async()=>{ta.value='LASHON1:'+btoa(unescape(encodeURIComponent(shared())));ta.select();try{await navigator.clipboard.writeText(ta.value);toast('Código copiado.')}catch(e){toast('Tocá el código, seleccioná todo y copialo.')}}),btn('sm','Traer',()=>{let o=null;try{const v=ta.value.replace(/\s/g,'');if(v.startsWith('LASHON1:'))o=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))))}catch(e){}if(!o||typeof o!=='object'||!o.rep||!o.days){toast('Ese código no está completo. Copialo de nuevo.');return}D=merge({...D,epoch:0},{...o,epoch:0});D.epoch=Date.now();save();toast('Listo, tu progreso ya está acá.');home()}))));
  let sure=0;const del=btn('sm','Borrar mis datos de prueba',()=>{if(!sure++){del.textContent='Tocá otra vez para borrar todo';return}D={...fresh(),epoch:Date.now()};save();cloudSoon(0);toast('Listo, empezás de cero.');home()});S.append(el('div','set',null,el('b',null,'Datos del prototipo'),el('div','note','Puntos, errores, favoritas y niveles. Borrarlos no afecta tu app actual.'),el('div','opt',null,del)));
