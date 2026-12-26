@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Lashon en números</title><link rel="icon" href="icono-192.png"><!-- PANEL-LASHON -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fb,#0b1726);--ink:light-dark(#14253a,#e9f1f8);--acc:#ff9f43;--card:light-dark(#fff,#122840);--mute:light-dark(#55687c,#a2b6c9);--line:light-dark(#dde8f1,#21405f);--bar:light-dark(#2468c9,#8fd0f5);--bad:light-dark(#c43a2a,#ff8a7a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.total b{display:block;font-size:64px;line-height:1.05;font-variant-numeric:tabular-nums}.total span{font-size:17px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos b{display:block;font-size:32px;line-height:1.15}
+.n{color:var(--mute);font-size:14px;margin:4px 0 0}
+.f{display:grid;grid-template-columns:minmax(84px,auto) 1fr 32px;gap:10px;align-items:center;margin:8px 0}.f i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}.f b{text-align:right;font-variant-numeric:tabular-nums}
+.dias{display:flex;align-items:flex-end;gap:4px;height:96px;border-bottom:1px solid var(--line)}.dias div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;height:100%}.dias i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0}
+.eje{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+button,input{font:inherit;min-height:44px;border-radius:10px}button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}button.p{background:var(--acc);border-color:var(--acc);color:#14253a;font-weight:600}
+input{width:100%;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:8px 12px;margin:8px 0}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+ol{padding-left:20px;margin:8px 0}li{margin:6px 0}a{color:var(--bar)}.pie{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.e{color:var(--bad)}
+</style></head><body><main id="m"></main>
+<script>
+const API='https://lashon.goatcounter.com/api/v0/',K='lashon-panel',INICIO='2026-12-26T00:00:00Z',m=document.getElementById('m');
+const lee=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}},guarda=o=>localStorage.setItem(K,JSON.stringify(o));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},bot=(x,f,c)=>{const b=el('button',c,x);b.onclick=f;return b};
+const pers=n=>n===1?'persona':'personas',iso=d=>d.toISOString().slice(0,10),espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function pide(r,q,otra){const u=new URL(API+r);for(const k in q)u.searchParams.set(k,q[k]);const x=await fetch(u,{headers:{Authorization:'Bearer '+lee().clave,'Content-Type':'application/json'},cache:'no-store'});
+ if(x.status===429&&!otra){await espera(1500);return pide(r,q,1)}if(!x.ok)throw Object.assign(Error(),{s:x.status});return x.json()}
+function entrar(msg){m.replaceChildren();const h=el('header');h.append(el('h1','','Lashon en números'));const s=el('section');s.append(el('h2','','Conectá tu cuenta, una sola vez'));const o=el('ol');
+ for(const t of ['Entrá a GoatCounter, tocá tu usuario arriba y después "API".','Creá una clave que tenga marcado solo "Read statistics" (leer estadísticas).','Copiala y pegala acá.'])o.append(el('li','',t));
+ const a=el('a','','Abrir GoatCounter');a.href='https://lashon.goatcounter.com/user/api';a.target='_blank';a.rel='noopener';const l=el('label','','Clave de lectura');l.htmlFor='c';l.style.cssText='display:block;margin-top:14px';
+ const i=el('input');i.id='c';i.type='password';i.autocomplete='off';const f=el('form');f.append(l,i);const b=el('button','p','Ver mis números');f.append(b);f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;guarda({...lee(),clave:v});ver()};
+ s.append(o,a);if(msg)s.append(el('p','e',msg));s.append(f,el('p','n','La clave queda guardada solo en este dispositivo.'));m.append(h,s)}
+function barras(t,L,nota){const s=el('section');s.append(el('h2','',t));if(!L.length)s.append(el('p','n','Todavía no hay datos.'));const M=Math.max(1,...L.map(x=>x[1]));for(const [n,v] of L){const f=el('div','f'),c=el('span'),i=el('i');i.style.width=v/M*100+'%';c.append(i);f.append(el('span','',n),c,el('b','',v));s.append(f)}if(nota)s.append(el('p','n',nota));return s}
+async function ver(){if(!lee().clave)return entrar();m.setAttribute('aria-busy','true');if(!m.children.length)m.append(el('p','n','Cargando…'));
+ try{const ini=lee().desde||INICIO,fin=new Date(Date.now()+864e5).toISOString().slice(0,13)+':00:00Z';
+  const d=await pide('stats/hits',{start:ini,end:fin,limit:100,group:'day'}),H={};for(const x of d.hits||[])H[x.path.replace(/^\//,'')]=x;const n=p=>H[p]?H[p].count:0;
+  let P=[];if(n('usuario')){const g=await pide('stats/locations',{start:ini,end:fin,limit:20,path_by_name:true,include_paths:H.usuario.path});P=(g.stats||[]).filter(x=>x.count).map(x=>[x.name||'Sin dato',x.count])}
+  const dia=(p,f)=>((H[p]&&H[p].stats||[]).find(x=>x.day.slice(0,10)===f)||{}).daily||0,loc=k=>{const x=new Date(Date.now()-k*864e5);return iso(new Date(x-x.getTimezoneOffset()*6e4))};
+  const u=n('usuario'),sem=[0,1,2,3,4,5,6].reduce((a,k)=>a+dia('usuario',loc(k)),0);
+  m.replaceChildren();const h=el('header');h.append(el('h1','','Lashon en números'),bot('Actualizar',ver));
+  const T=el('section','total');T.append(el('b','',u),el('span','',pers(u)+(u===1?' usó Lashon':' usaron Lashon')),el('p','n',sem+(sem===1?' nueva':' nuevas')+' en los últimos 7 días'));
+  const D=el('div','dos');for(const [v,t] of [[n('activo-mes-'+loc(0).slice(0,7)),' este mes'],[dia('activo-dia',loc(0)),' hoy']]){const s=el('section');s.append(el('b','',v),el('span','n',(v===1?'la usó':'la usaron')+t));D.append(s)}
+  const S=el('section'),g=el('div','dias'),V=[];for(let k=13;k>=0;k--)V.push([loc(k),dia('activo-dia',loc(k))]);const X=Math.max(1,...V.map(v=>v[1]));for(const [f,v] of V){const c=el('div'),i=el('i');i.style.height=v/X*72+'px';c.title=f+': '+v;c.append(v||'',i);g.append(c)}
+  g.setAttribute('role','img');g.setAttribute('aria-label','Personas por día: '+V.map(v=>v[0]+', '+v[1]).join('; '));const ej=el('div','eje');ej.append(el('span','','hace 2 semanas'),el('span','','hoy'));S.append(el('h2','','Personas por día'),g,ej);
+  const I=[['hebreo','Hebreo'],['ingles','Inglés'],['espanol','Español']],L=I.map(([k,t])=>[t,n('idioma-'+k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  m.append(h,T,D,S,barras('Qué idioma practican',L,L.length>1?'Quien practica dos idiomas cuenta en los dos.':''));
+  for(const [k,t] of I){if(!n('idioma-'+k))continue;const E=[['Empezaron',n('idioma-'+k)]];for(let e=1;e<30;e++){const v=n(k+'-etapa-'+e);if(v)E.push(['Etapa '+e,v])}if(E.length>1)m.append(barras('Hasta dónde llegan en '+t.toLowerCase(),E,'Cuántas personas completaron cada etapa.'))}
+  m.append(barras('Desde dónde',P));
+  const ex=el('section');ex.append(el('span','',n('instalada')+' de '+u+' la '+(n('instalada')===1?'tiene':'tienen')+' instalada'));m.append(ex);
+  const pie=el('div','pie');let seg=0;const z=bot('Empezar a contar desde ahora',()=>{if(!seg){seg=1;z.textContent='¿Seguro? Tocá otra vez';return}guarda({...lee(),desde:new Date(Math.ceil(Date.now()/36e5)*36e5).toISOString().slice(0,19)+'Z'});ver()});pie.append(z);
+  if(lee().desde)pie.append(bot('Ver desde el principio',()=>{const o=lee();delete o.desde;guarda(o);ver()}));pie.append(bot('Olvidar mi clave',()=>{const o=lee();delete o.clave;guarda(o);entrar()}));
+  m.append(pie,el('p','n',(lee().desde?'Contando desde el '+new Date(ini).toLocaleString('es',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. ':'')+'Cada dispositivo cuenta como una persona. No se borra nada de GoatCounter.'));
+ }catch(e){if(e.s===401||e.s===403){const o=lee();delete o.clave;guarda(o);entrar('Esa clave no funcionó. Revisá que esté completa y que tenga marcado "Read statistics".')}
+  else{m.replaceChildren();const s=el('section');s.append(el('p','',navigator.onLine?'GoatCounter no respondió. Probá de nuevo en un rato.':'Sin internet. Conectate y probá de nuevo.'),bot('Reintentar',ver,'p'));m.append(s)}}
+ finally{m.removeAttribute('aria-busy')}}
+/* si una versión anterior de Lashon guardó este panel como si fuera la app, repone la app */
+async function repone(){try{for(const k of await caches.keys())if(/^lashon-/.test(k)){const c=await caches.open(k),x=await c.match('./');if(x&&(await x.text()).includes('PANEL-'+'LASHON')){const r=await fetch('./?repone='+Date.now(),{cache:'no-store'});if(r.ok)await c.put('./',new Response(await r.text(),{headers:{'content-type':'text/html; charset=utf-8'}}));for(const q of await c.keys())if(/repone=/.test(q.url))await c.delete(q)}}}catch(e){}}
+for(const t of [300,1500,4000])setTimeout(repone,t);
+ver();
+</script></body></html>
