@@ -22,15 +22,19 @@ const API='https://lashon.goatcounter.com/api/v0/',K='lashon-panel',INICIO='2026
 const lee=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}},guarda=o=>localStorage.setItem(K,JSON.stringify(o));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},bot=(x,f,c)=>{const b=el('button',c,x);b.onclick=f;return b};
 const pers=n=>n===1?'persona':'personas',iso=d=>d.toISOString().slice(0,10),espera=ms=>new Promise(r=>setTimeout(r,ms));
-async function pide(r,q,otra){const u=new URL(API+r);for(const k in q)u.searchParams.set(k,q[k]);const x=await fetch(u,{headers:{Authorization:'Bearer '+lee().clave,'Content-Type':'application/json'},cache:'no-store'});
- if(x.status===429&&!otra){await espera(1500);return pide(r,q,1)}if(!x.ok)throw Object.assign(Error(),{s:x.status});return x.json()}
+/* GoatCounter acepta 4 pedidos por segundo (el permiso previo del navegador también cuenta): va de a uno y reintenta */
+let ultimo=0;async function pide(r,q){const u=new URL(API+r);for(const k in q)u.searchParams.set(k,q[k]);
+ for(let n=0;;n++){const falta=ultimo+1100-Date.now();if(falta>0)await espera(falta);ultimo=Date.now();let x=null;
+  try{x=await fetch(u,{headers:{Authorization:'Bearer '+limpia(lee().clave),'Content-Type':'application/json'},cache:'no-store'})}catch(e){}
+  if(x&&x.ok)return x.json();if(x&&x.status!==429&&x.status<500)throw Object.assign(Error(),{s:x.status});if(n>=3)throw Object.assign(Error(),{s:x?x.status:0});await espera(1200*(n+1))}}
+const limpia=c=>String(c||'').replace(/[^\x21-\x7e]/g,'');
 function entrar(msg){m.replaceChildren();const h=el('header');h.append(el('h1','','Lashon en números'));const s=el('section');s.append(el('h2','','Conectá tu cuenta, una sola vez'));const o=el('ol');
  for(const t of ['Entrá a GoatCounter, tocá tu usuario arriba y después "API".','Creá una clave que tenga marcado solo "Read statistics" (leer estadísticas).','Copiala y pegala acá.'])o.append(el('li','',t));
  const a=el('a','','Abrir GoatCounter');a.href='https://lashon.goatcounter.com/user/api';a.target='_blank';a.rel='noopener';const l=el('label','','Clave de lectura');l.htmlFor='c';l.style.cssText='display:block;margin-top:14px';
- const i=el('input');i.id='c';i.type='password';i.autocomplete='off';const f=el('form');f.append(l,i);const b=el('button','p','Ver mis números');f.append(b);f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;guarda({...lee(),clave:v});ver()};
+ const i=el('input');i.id='c';i.type='password';i.autocomplete='off';const f=el('form');f.append(l,i);const b=el('button','p','Ver mis números');f.append(b);f.onsubmit=e=>{e.preventDefault();const v=limpia(i.value);if(!v)return;b.disabled=true;b.textContent='Conectando…';guarda({...lee(),clave:v});ver()};
  s.append(o,a);if(msg)s.append(el('p','e',msg));s.append(f,el('p','n','La clave queda guardada solo en este dispositivo.'));m.append(h,s)}
 function barras(t,L,nota){const s=el('section');s.append(el('h2','',t));if(!L.length)s.append(el('p','n','Todavía no hay datos.'));const M=Math.max(1,...L.map(x=>x[1]));for(const [n,v] of L){const f=el('div','f'),c=el('span'),i=el('i');i.style.width=v/M*100+'%';c.append(i);f.append(el('span','',n),c,el('b','',v));s.append(f)}if(nota)s.append(el('p','n',nota));return s}
-async function ver(){if(!lee().clave)return entrar();m.setAttribute('aria-busy','true');if(!m.children.length)m.append(el('p','n','Cargando…'));
+let viendo=false;async function ver(){if(!lee().clave)return entrar();if(viendo)return;viendo=true;const ba=m.querySelector('header button');if(ba){ba.disabled=true;ba.textContent='Cargando…'}m.setAttribute('aria-busy','true');if(!m.children.length)m.append(el('p','n','Cargando…'));
  try{const ini=lee().desde||INICIO,fin=new Date(Date.now()+864e5).toISOString().slice(0,13)+':00:00Z';
   const d=await pide('stats/hits',{start:ini,end:fin,limit:100,group:'day'}),H={};for(const x of d.hits||[])H[x.path.replace(/^\//,'')]=x;const n=p=>H[p]?H[p].count:0;
   let P=[];if(n('usuario')){const g=await pide('stats/locations',{start:ini,end:fin,limit:20,path_by_name:true,include_paths:H.usuario.path});P=(g.stats||[]).filter(x=>x.count).map(x=>[x.name||'Sin dato',x.count])}
@@ -50,8 +54,8 @@ async function ver(){if(!lee().clave)return entrar();m.setAttribute('aria-busy',
   if(lee().desde)pie.append(bot('Ver desde el principio',()=>{const o=lee();delete o.desde;guarda(o);ver()}));pie.append(bot('Olvidar mi clave',()=>{const o=lee();delete o.clave;guarda(o);entrar()}));
   m.append(pie,el('p','n',(lee().desde?'Contando desde el '+new Date(ini).toLocaleString('es',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. ':'')+'Cada dispositivo cuenta como una persona. No se borra nada de GoatCounter.'));
  }catch(e){if(e.s===401||e.s===403){const o=lee();delete o.clave;guarda(o);entrar('Esa clave no funcionó. Revisá que esté completa y que tenga marcado "Read statistics".')}
-  else{m.replaceChildren();const s=el('section');s.append(el('p','',navigator.onLine?'GoatCounter no respondió. Probá de nuevo en un rato.':'Sin internet. Conectate y probá de nuevo.'),bot('Reintentar',ver,'p'));m.append(s)}}
- finally{m.removeAttribute('aria-busy')}}
+  else{m.replaceChildren();const s=el('section');s.append(el('p','',navigator.onLine?'GoatCounter no respondió. Probá de nuevo en un rato.':'Sin internet. Conectate y probá de nuevo.'),bot('Reintentar',()=>{m.replaceChildren(el('p','n','Cargando…'));ver()},'p'));m.append(s)}}
+ finally{viendo=false;m.removeAttribute('aria-busy')}}
 /* si una versión anterior de Lashon guardó este panel como si fuera la app, repone la app */
 async function repone(){try{for(const k of await caches.keys())if(/^lashon-/.test(k)){const c=await caches.open(k),x=await c.match('./');if(x&&(await x.text()).includes('PANEL-'+'LASHON')){const r=await fetch('./?repone='+Date.now(),{cache:'no-store'});if(r.ok)await c.put('./',new Response(await r.text(),{headers:{'content-type':'text/html; charset=utf-8'}}));for(const q of await c.keys())if(/repone=/.test(q.url))await c.delete(q)}}}catch(e){}}
 for(const t of [300,1500,4000])setTimeout(repone,t);
