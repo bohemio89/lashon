@@ -142,6 +142,7 @@ button.walker{pointer-events:auto;background:none;border:0;box-shadow:none;paddi
 .stat .bi,.nav .bi,.nl .bi,.etapa .bi,.step .bi,.task .bi,.lesson .bi,.quick .bi,.regla .bi,.tabs .bi{line-height:1.15}.stat .bi small,.nav .bi small,.nl .bi small,.tabs .bi small{font-size:11px}.stat{align-items:center}.stat .bi{text-align:center}
 .nl .bi,.nav .bi{display:block}.nl{width:150px;margin-left:-75px}.conic{display:flex;gap:10px;align-items:center}.note .bi small{font-size:12px}.quick .bi small,.lesson .bi small,.task .bi small,.step .bi small,.etapa .bi small{font-size:12.5px}
 .conamigo .q+.amigo+div,.conamigo>.q~div>.opts:first-child{margin-top:26px}
+button[aria-busy=true]{opacity:.7;cursor:progress}
 </style></head><body>
 <div id="v"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -1998,6 +1999,10 @@ Object.assign(TXT.he,{'Historias de Shoko':'הסיפורים של שוקו','Una
 '¿Y ahora qué?':'ומה עכשיו?','Próxima historia':'הסיפור הבא','Ver todas':'כל הסיפורים','Leerla de nuevo':'לקרוא שוב','Mirá otra vez la historia si lo necesitás.':'אפשר לחזור לסיפור אם צריך.','Volver a la historia':'לחזור לסיפור','¡Historia terminada!':'סיימתם את הסיפור!'});
 PAT.he.push([/^(\d+) de (\d+) historias$/,(a,b)=>`${a} מתוך ${b} סיפורים`],[/^(\d+) oraciones$/,a=>a+' משפטים'],[/^Usaste (\d+) de (\d+) palabras de la historia\.$/,(a,b)=>`השתמשתם ב-${a} מתוך ${b} מילים מהסיפור.`],[/^Guardaste (\d+) palabras?\.$/,a=>a==1?'שמרתם מילה אחת.':`שמרתם ${a} מילים.`]);
 
+/* textos del audio por frase y de la descarga completa */
+Object.assign(TXT.he,{'Cargando…':'טוען…','Reintentar':'לנסות שוב','No se pudo cargar el audio. Probá otra vez.':'לא הצלחנו לטעון את ההקלטה. נסו שוב.','Usar sin internet':'שימוש בלי אינטרנט','Bajar la voz':'להוריד את ההקלטות','Bajando la voz…':'ההקלטות יורדות…','Lista para usar sin internet.':'אפשר להשתמש גם בלי אינטרנט.','Se cortó la descarga. Lo que ya bajó queda guardado.':'ההורדה נקטעה. מה שכבר ירד נשמר.'});
+PAT.he.push([/^Bajando la voz: (\d+) de (\d+)$/,(a,b)=>`ההקלטות יורדות: ${a} מתוך ${b}`],[/^Con internet no hace falta: cada frase se baja al escucharla\. Ocupa (\d+) MB\.$/,a=>`כשיש אינטרנט אין צורך: כל משפט יורד כשמקשיבים לו. ההורדה המלאה תופסת ${a} מגה.`]);
+
 
 /* ---------- utilidades ---------- */
 const V=document.getElementById('v');
@@ -2121,16 +2126,32 @@ const LOC={he:'he-IL',en:'en-US',es:'es-AR'},HOLA={he:'שלום, מה נשמע?'
 const clip=(t,l)=>{const V=VOZ&&VOZ[l];return V?(t=plain(t),V.i[t+'|'+D.gen]||V.i[t]):null};
 const canHear=(l,t)=>!!(voice(l)||cTts||heard(l)||(VOZ&&VOZ[l]&&(!t||clip(t,l))));
 /* se baja una vez y queda guardada en el celular para usar sin internet */
-async function bajarParte(l,i){const [f,n]=VOZ[l].f[i],u=new URL(f,location.href).href;let c=null;try{c=await caches.open('audio-lashon');const x=await c.match(u);if(x){const b=await x.arrayBuffer();if(b.byteLength===n)return b;await c.delete(u)}}catch(e){}
- const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();if(b.byteLength!==n)throw Error('incompleto');if(c)try{await c.put(u,new Response(b.slice(0),{headers:{'content-type':'application/octet-stream'}}))}catch(e){}return b}
+const urlVoz=f=>new URL(f,location.href).href,cajaVoz=()=>caches.open('audio-lashon').catch(()=>null);
+async function bajarParte(l,i,fondo){const [f,n]=VOZ[l].f[i],u=urlVoz(f),c=await cajaVoz();
+ if(c)try{const x=await c.match(u);if(x){const b=await x.blob();if(b.size===n)return b;await c.delete(u)}}catch(e){}
+ const r=await fetch(u,fondo?{priority:'low'}:{});if(!r.ok)throw Error(r.status);const b=await r.blob();if(b.size!==n)throw Error('incompleto');
+ if(c)try{await c.put(u,new Response(b,{headers:{'content-type':'application/octet-stream'}}))}catch(e){}return b}
+/* una sola frase: unos 10 KB en vez de varios MB. Si el servidor no acepta pedidos parciales, devuelve null */
+async function bajarFrase(l,i,o,n){const u=urlVoz(VOZ[l].f[i][0]),k=u+'?frase='+o+'-'+n,c=await cajaVoz();
+ if(c)try{const x=await c.match(k);if(x)return await x.blob()}catch(e){}
+ const r=await fetch(u,{headers:{Range:'bytes='+o+'-'+(o+n-1)},priority:'high',signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+ if(r.status!==206){if(r.body)r.body.cancel();return null}const b=await r.blob();if(b.size!==n)throw Error('incompleto');
+ if(c)c.put(k,new Response(b)).catch(()=>{});return b}
 /* el audio viene en partes: las que ya están en el celular no se bajan de nuevo */
 const packs={},baja={};let player=null,clipUrl='';
 const parte=(l,i)=>packs[l+i]||(packs[l+i]=bajarParte(l,i).then(b=>{baja[l+i]=1;return b}).catch(e=>{packs[l+i]=null;throw e}));
-const trozo=async(c,l)=>{const F=VOZ[l].f;let i=0,o=c[0];while(o>=F[i][1])o-=F[i++][1];return(await parte(l,i)).slice(o,o+c[1])};
-/* baja solo la voz del idioma que estás usando */
-function bajarVoz(l){if(!VOZ||!VOZ[l]||bajarVoz[l])return;bajarVoz[l]=1;(async()=>{for(let i=0;i<VOZ[l].f.length;i++)await parte(l,i);const c=await caches.open('audio-lashon'),ok=Object.values(VOZ).flatMap(V=>V.f.map(x=>new URL(x[0],location.href).href));for(const k of await c.keys())if(!ok.includes(k.url))await c.delete(k)})().catch(()=>{bajarVoz[l]=0})}
+const trozo=async(c,l)=>{const F=VOZ[l].f;let i=0,o=c[0];while(o>=F[i][1])o-=F[i++][1];const n=c[1];
+ if(!baja[l+i]){const caja=await cajaVoz(),ya=caja&&await caja.match(urlVoz(F[i][0])).catch(()=>null);if(!ya){const b=await bajarFrase(l,i,o,n);if(b)return b}}
+ return(await parte(l,i)).slice(o,o+n)};
+/* el paquete completo sirve para usarla sin internet: solo baja solo con wifi y sin ahorro de datos */
+const redLibre=()=>{const x=navigator.connection;return !!x&&!x.saveData&&(x.type==='wifi'||x.type==='ethernet'||!x.type&&!phone)};
+/* una sola descarga por idioma, aunque la pidan desde dos lugares; avisa[l] recibe el progreso */
+const bajando={},avisa={},avance={};
+function bajarVoz(l,pedida){if(!VOZ||!VOZ[l]||!pedida&&!redLibre())return Promise.resolve(false);if(bajando[l])return bajando[l];
+ return bajando[l]=(async()=>{if(!pedida)await new Promise(r=>setTimeout(r,8000));const N=VOZ[l].f.length;for(let i=0;i<N;i++){await bajarParte(l,i,1);baja[l+i]=1;avance[l]=i+1;if(avisa[l])avisa[l](i+1,N)}
+  const c=await cajaVoz(),ok=Object.values(VOZ).flatMap(V=>V.f.map(x=>urlVoz(x[0])));if(c)for(const k of await c.keys())if(!ok.some(u=>k.url===u||k.url.startsWith(u+'?frase=')))await c.delete(k);return true})().catch(()=>{delete bajando[l];return false})}
 function stopClip(){if(player)player.pause()}
-async function playClip(c,slow,n,l){let b;try{if(!player)player=new Audio();const w=setTimeout(()=>{if(n===sayN)toast('Bajando el audio. Es una sola vez.')},1500);try{b=await trozo(c,l)}finally{clearTimeout(w)}}catch(e){if(n===sayN)toast('Falta bajar el audio. Conectate a internet y probá otra vez.');return}
+async function playClip(c,slow,n,l){let b;try{if(!player)player=new Audio();const w=setTimeout(()=>{if(n===sayN)toast('Bajando el audio. Es una sola vez.')},1500);try{b=await trozo(c,l)}finally{clearTimeout(w)}}catch(e){if(n===sayN)toast(navigator.onLine?'No se pudo cargar el audio. Probá otra vez.':'Falta bajar el audio. Conectate a internet y probá otra vez.');return false}
  if(n!==sayN)return;if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));player.src=clipUrl;player.defaultPlaybackRate=player.playbackRate=slow?.7:1;
  try{await player.play()}catch(e){if(n===sayN&&e.name!=='AbortError')toast('Tocá "Escuchar" para oír la frase.')}}
 if(synth)synth.onvoiceschanged=()=>{if(view==='home')home()};
@@ -2150,8 +2171,12 @@ function voiceHelp(l){const L=nomL(l),ios=/iPhone|iPad/i.test(navigator.userAgen
   :[ol('Android',['Abrí los Ajustes del teléfono y escribí en el buscador: texto a voz.','En "Motor preferido", elegí el de Google (Servicios de voz de Google, o Reconocimiento y síntesis de voz).','Tocá la ruedita al lado del motor → "Instalar datos de voz" → '+(l==='he'?'Hebreo (Israel)':NomL(l))+' → descargar.','Cerrá Lashon del todo, abrila otra vez y volvé a probar.']),
    el('p','note','En Samsung suele estar en Ajustes → Administración general → Texto a voz. Si el motor de Google no aparece, instalá o actualizá "Reconocimiento y síntesis de voz de Google" en Play Store: es gratis.')]),
   el('div','acts',null,btn('alt','Ya la agregué',()=>location.reload()))))}
+function cajaOffline(l){const F=VOZ[l].f,mb=Math.round(F.reduce((a,x)=>a+x[1],0)/1e6),N=F.length,est=el('div','note'),b=btn('sm','Bajar la voz',()=>sigue()),sigue=async()=>{b.disabled=true;est.textContent=tx(avance[l]&&avance[l]<N?'Bajando la voz: '+avance[l]+' de '+N:'Bajando la voz…');avisa[l]=(i,n)=>{est.textContent=tx('Bajando la voz: '+i+' de '+n)};const ok=await bajarVoz(l,1);b.disabled=false;pinta(ok?N:-1)};est.setAttribute('role','status');
+ const pinta=n=>{b.hidden=n===N;b.textContent=tx(n<0?'Reintentar':'Bajar la voz');est.textContent=tx(n===N?'Lista para usar sin internet.':n<0?'Se cortó la descarga. Lo que ya bajó queda guardado.':'Con internet no hace falta: cada frase se baja al escucharla. Ocupa '+mb+' MB.')};pinta(0);if(bajando[l])sigue();
+ cajaVoz().then(async c=>{if(!c)return;let n=0;for(const x of F)if(await c.match(urlVoz(x[0])))n++;if(n===N&&!b.disabled)pinta(N)}).catch(()=>{});return el('div','set',null,el('b',null,'Usar sin internet'),est,el('div','opt',null,b))}
 function hush(){sayN++;stopClip();if(synth)synth.cancel();if(cTts)cTts.stop()}
-const hearBtns=(p,l)=>canHear(l,p)?[btn('sm','Escuchar',()=>say(p,l)),btn('sm','Lento',()=>say(p,l,1))]:[];
+const vozB=(txt,p,l,lento)=>{const b=btn('sm',txt,async()=>{const w=setTimeout(()=>{b.setAttribute('aria-busy','true');b.textContent=tx('Cargando…')},200);const r=await say(p,l,lento);clearTimeout(w);b.removeAttribute('aria-busy');b.textContent=tx(r===false?'Reintentar':txt)});return b};
+const hearBtns=(p,l)=>canHear(l,p)?[vozB('Escuchar',p,l),vozB('Lento',p,l,1)]:[];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOff=false,rec=null,micCb=null,micEndCb=null;
 const canMic=()=>!!((SR&&!srOff)||cDict);
 function micEnd(){const f=micEndCb;micEndCb=null;micCb=null;rec=null;if(f)f()}
@@ -2435,7 +2460,7 @@ let leyendo=null,vozN=0;
 /* lee varias oraciones seguidas; para al cambiar de pantalla o tocar Parar */
 function parar(){vozN++;hush()}
 async function leeTodo(h,marca,fin){const n=++vozN,l=h.l,v0=view,sigue=()=>n===vozN&&view===v0;hush();for(let i=0;i<h.s.length&&sigue();i++){marca(i);const t=h.s[i][0],c=clip(t,l),ini=Date.now();
-  if(c){const espera=new Promise(r=>{const lim=setTimeout(r,45000);leeTodo.r=()=>{clearTimeout(lim);r()}});await say(t,l);if(!player||player.paused){if(Date.now()-ini<300||!player||!player.ended){break}}else{player.onended=()=>leeTodo.r();const x=setInterval(()=>{if(!sigue()||player.paused&&!player.ended){clearInterval(x);leeTodo.r()}},200);await espera;clearInterval(x);player.onended=null}}
+  if(c){const espera=new Promise(r=>{const lim=setTimeout(r,45000);leeTodo.r=()=>{clearTimeout(lim);r()}});if(await say(t,l)===false)break;if(!player||player.paused){if(Date.now()-ini<300||!player||!player.ended){break}}else{player.onended=()=>leeTodo.r();const x=setInterval(()=>{if(!sigue()||player.paused&&!player.ended){clearInterval(x);leeTodo.r()}},200);await espera;clearInterval(x);player.onended=null}}
   else if(voice(l)){await new Promise(r=>{say(t,l);let hab=0;const x=setInterval(()=>{if(synth.speaking)hab=1;if(!sigue()||hab&&!synth.speaking&&!synth.pending||!hab&&Date.now()-ini>4000||Date.now()-ini>45000){clearInterval(x);r()}},150)})}
   else break;if(sigue())await new Promise(r=>setTimeout(r,350))}
  if(sigue())marca(-1);if(n===vozN)fin()}
@@ -2478,7 +2503,7 @@ function finH(){const h=leyendo.h,H=cuentos(h.l),sig=H[H.indexOf(h)+1],g=leyendo
 const HAB={v:'Vocabulario',o:'Entender de oído',t:'Verbos y tiempos',g:'Gramática'},ORDEN='vgtvggotgvgotgv',fecha=d=>d.slice(8)+'/'+d.slice(5,7);
 const estima=(R,m0,sd)=>{let s=0,mu=0;for(let t=0;t<=7;t+=.1){let w=Math.exp(-((t-m0)**2)/(2*sd*sd));for(const r of R){const p=1/(1+Math.exp(-2.2*(t-r.b))),c=r.ns?0:r.g;w*=r.ok?c+(1-c)*p:1-c-(1-c)*p}s+=w;mu+=w*t}return mu/s},etapaDe=th=>Math.max(1,Math.min(6,Math.floor(th+.7)));
 let prueba=null;
-const suena=(p,l)=>{const c=clip(p,l);if(!c)return!!voice(l);const F=VOZ[l].f;let i=0,o=c[0];while(o>=F[i][1])o-=F[i++][1];return!!baja[l+i]};
+const suena=(p,l)=>{const c=clip(p,l);if(!c)return!!voice(l);const F=VOZ[l].f;let i=0,o=c[0];while(o>=F[i][1])o-=F[i++][1];return!!baja[l+i]||navigator.onLine};
 function elegirP(P_){const l=P_.l,b=Math.max(1,Math.min(6,Math.round(P_.th+(Math.random()-.5)*.8))),vio=new Set([...P_.R.map(r=>r.id),...P_.antes]),uno=A=>{const f=A.filter(i=>!vio.has(i));return pick(f.length?f:A,1)[0]},de=k=>ids(l,k).filter(i=>lvOf(i.split(':')[0])===b);let h=ORDEN[P_.R.length];
  if(h==='o'){const Z=P_.mudo?[]:de('p').filter(i=>suena(item(i).p,l));if(Z.length>4)return{h,b,g:.25,type:'hear',id:uno(Z)};return{h:'v',b,g:.25,type:'mean',id:uno(de('p'))}}
  if(h==='v')return{h,b,g:.25,type:P_.R.length%2?'rev':'mean',id:uno(de('w'))};
@@ -2596,6 +2621,7 @@ function settings(){let S=el('div','box');const opt=(t,d,k,c)=>{const o=el('div'
  const ta=el('textarea');ta.id='pase';ta.rows=3;ta.setAttribute('aria-label','Código de progreso');ta.placeholder=tx('El código aparece acá, o pegá el del otro dispositivo');
  S.append(el('div','set',null,el('b',null,'Pasar mi progreso a otro dispositivo'),el('div','note','Copiá el código acá, abrí Ajustes en el otro dispositivo, pegalo y tocá "Traer". Se suma a lo que ya tengas ahí.'),ta,el('div','opt',null,btn('sm','Copiar mi código',async()=>{ta.value='LASHON1:'+btoa(unescape(encodeURIComponent(shared())));ta.select();try{await navigator.clipboard.writeText(ta.value);toast('Código copiado.')}catch(e){toast('Tocá el código, seleccioná todo y copialo.')}}),btn('sm','Traer',()=>{let o=null;try{const v=ta.value.replace(/\s/g,'');if(v.startsWith('LASHON1:'))o=JSON.parse(decodeURIComponent(escape(atob(v.slice(8)))))}catch(e){}if(!o||typeof o!=='object'||!o.rep||!o.days){toast('Ese código no está completo. Copialo de nuevo.');return}D=merge({...D,epoch:0},{...o,epoch:0});D.epoch=Date.now();openE=null;save();toast('Listo, tu progreso ya está acá.');go()}))));
  if(PWA){const o=el('div','opt');for(const [v,x] of [[0,'Sí, contarme'],[1,'No contarme']]){const b=btn('sm',x,()=>{const c=leeC();c.no=v;guardaC(c);settings()});b.setAttribute('aria-pressed',(leeC().no?1:0)===v);o.append(b)}S.append(el('div','set',null,el('b',null,'Estadísticas anónimas'),el('div','note','Cuenta cuántos dispositivos usan Lashon, desde qué país, en qué idioma y hasta qué etapa llegan. No manda tu nombre, lo que escribís ni tus errores.'),o))}
+ if(VOZ&&VOZ[D.lang])S.append(cajaOffline(D.lang));
  let sure=0;const del=btn('sm','Borrar mis datos',()=>{if(!sure++){del.textContent=tx('Tocá otra vez para borrar todo');return}D={...fresh(),epoch:Date.now()};save();cloudSoon(0);openE=null;toast('Listo, empezás de cero.');go()});S.append(el('div','set',null,el('b',null,'Mis datos'),el('div','note','Puntos, errores, favoritas y camino de todos los idiomas. Si los borrás, no se pueden recuperar.'),el('div','opt',null,del)));
  screen('settings',page(el('div','bar',null,back()),el('h1',null,null,bi('Ajustes')),langSeg(settings),el('h2',null,NomL(D.lang)),screen.S,el('h2',null,'Para todos los idiomas'),S))}
 /* instalar en el celular: solo en la versión con manifest */
